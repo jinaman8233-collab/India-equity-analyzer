@@ -39,7 +39,7 @@ jobs:
               elif i == 18:
                   piece = "".join((root / "payload" / f"final18{x}.b64").read_text().strip() for x in "abc")
               elif i == 20:
-                  piece = "".join((root / "payload" / name).read_text().strip() for name in ["final20a1.b64", "final20a2.b64", "final20b.b64", "final20c.b64"])
+                  piece = "".join((root / "payload" / name).read_text().strip() for name in ["final20a1.b64", "final20a2.b64", "final20b1.b64", "final20b2.b64", "final20c.b64"])
               else:
                   piece = (root / "payload" / f"part{i:02d}.b64").read_text().strip()
               parts.append(piece)
