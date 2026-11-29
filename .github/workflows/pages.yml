@@ -39,12 +39,12 @@ jobs:
               elif i == 18:
                   piece = "".join((root / "payload" / f"final18{x}.b64").read_text().strip() for x in "abc")
               elif i == 20:
-                  piece = "".join((root / "payload" / f"final20{x}.b64").read_text().strip() for x in "abc")
+                  piece = "".join((root / "payload" / name).read_text().strip() for name in ["final20a1.b64", "final20a2.b64", "final20b.b64", "final20c.b64"])
               else:
                   piece = (root / "payload" / f"part{i:02d}.b64").read_text().strip()
               parts.append(piece)
 
-          parts.extend((root / "payload" / "final21a.b64").read_text().strip() for _ in [0])
+          parts.append((root / "payload" / "final21a.b64").read_text().strip())
           parts.append((root / "payload" / "final21b.b64").read_text().strip())
           for i in range(22, 36):
               parts.append((root / "payload" / f"part{i:02d}.b64").read_text().strip())
