@@ -1,40 +1,34 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10141d">
-<title>EquityPulse India</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10141d"><title>EquityPulse India</title>
 <style>
-html,body{margin:0;min-height:100%;background:#f4f6fa;color:#172033;font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-#loading{max-width:520px;margin:14vh auto;padding:28px;background:white;border:1px solid #e2e7ef;border-radius:16px;box-shadow:0 12px 40px #13213a12}
-#loading h1{margin:0 0 10px;font-size:24px}#loading p{color:#596579;line-height:1.55}
-#bar{height:6px;background:#e9edf4;border-radius:99px;overflow:hidden;margin-top:20px}#bar:after{content:"";display:block;height:100%;width:35%;background:#1c9a70;border-radius:99px;animation:move 1.2s infinite ease-in-out alternate}
-@keyframes move{to{transform:translateX(190%)}}
-#error{display:none;color:#b42318}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f4f6fa;color:#172033;font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:grid;place-items:center;padding:24px}
+main{max-width:650px;background:#fff;border:1px solid #e1e6ef;border-radius:18px;padding:32px;box-shadow:0 16px 48px #13213a12}
+h1{margin:0 0 10px;font-size:30px}p{line-height:1.6;color:#526077}.step{padding:13px 15px;background:#f6f8fb;border-radius:10px;margin:10px 0}
+a{color:#0969da}code{background:#eef2f7;padding:3px 6px;border-radius:5px}
+small{color:#697586}
 </style>
 </head>
-<body>
-<div id="loading"><h1>EquityPulse India</h1><p id="status">Loading your dashboard securely…</p><div id="bar"></div><p id="error">The dashboard could not be loaded. Check your internet connection and reload this page.</p></div>
+<body><main>
+<h1>EquityPulse India</h1>
+<p id="msg">Checking the dashboard file…</p>
+<div id="steps" hidden>
+<p>The public website is prepared. One file still needs to be placed in this repository:</p>
+<div class="step"><b>1.</b> Open <a href="https://github.com/jinaman8233-collab/equitypulse-india/upload/main" target="_blank" rel="noopener">Upload files to this repository</a>.</div>
+<div class="step"><b>2.</b> Upload your <code>EquityPulse_India_Pro.html</code> file to the repository root (do not put it in a folder).</div>
+<div class="step"><b>3.</b> Click <b>Commit changes</b>. GitHub Actions will publish the site automatically.</div>
+<small>The uploaded file must keep the exact name <code>EquityPulse_India_Pro.html</code>.</small>
+</div>
+</main>
 <script>
 (async()=>{
-try{
- const response=await fetch('./dashboard_payload.gz.b64',{cache:'no-store'});
- if(!response.ok) throw new Error('Dashboard payload unavailable');
- const b64=(await response.text()).replace(/\s+/g,'');
- const raw=atob(b64); const bytes=new Uint8Array(raw.length);
- for(let i=0;i<raw.length;i++) bytes[i]=raw.charCodeAt(i);
- if(!('DecompressionStream' in window)) throw new Error('This browser does not support compressed dashboard loading');
- const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
- const html=new TextDecoder('utf-8').decode(await new Response(stream).arrayBuffer());
- document.open(); document.write(html); document.close();
-}catch(e){
- document.getElementById('status').textContent='Dashboard loading failed.';
- document.getElementById('bar').style.display='none';
- document.getElementById('error').style.display='block';
- console.error(e);
-}
+ try{
+  const r=await fetch('./EquityPulse_India_Pro.html',{method:'HEAD',cache:'no-store'});
+  if(r.ok){location.replace('./EquityPulse_India_Pro.html');return;}
+ }catch(e){}
+ document.getElementById('msg').textContent='The publishing setup is ready, but the dashboard HTML has not been uploaded to this repository yet.';
+ document.getElementById('steps').hidden=false;
 })();
-</script>
-</body>
-</html>
+</script></body></html>
