@@ -553,6 +553,19 @@ html, body { width:100%; max-width:100%; overflow-x:hidden; }
 #page-signals .ep-volume-label { max-width:100%; white-space:normal; text-align:center; overflow-wrap:anywhere; }
 #page-signals .ep-chart-legend { min-width:0; overflow-wrap:anywhere; }
 #page-signals .ep-delivery-source { overflow-wrap:anywhere; word-break:break-word; }
+#page-signals .ep-delivery-connect { margin:10px 0 12px; padding:12px; border:1px solid #dfe4ea; border-radius:12px; background:#f7f9fb; min-width:0; }
+#page-signals .ep-delivery-connect-copy { display:flex; flex-direction:column; gap:3px; min-width:0; }
+#page-signals .ep-delivery-connect-copy strong { color:#20252d; font-size:11px; }
+#page-signals .ep-delivery-connect-copy span, #page-signals .ep-delivery-connect small { color:#68717d; font-size:9px; line-height:1.5; overflow-wrap:anywhere; }
+#page-signals .ep-delivery-connect-actions { display:flex; gap:7px; align-items:center; flex-wrap:wrap; margin:9px 0 6px; min-width:0; }
+#page-signals .ep-delivery-connect-actions input { flex:1 1 220px; min-width:0; max-width:100%; border:1px solid #d7dde5; border-radius:8px; background:#fff; color:#20252d; padding:9px 10px; font:inherit; font-size:10px; }
+#page-signals .ep-delivery-connect-actions button { border:1px solid #20252d; border-radius:8px; background:#20252d; color:#fff; padding:9px 11px; font-size:10px; font-weight:800; cursor:pointer; }
+#page-signals .ep-delivery-connect-actions button:disabled { opacity:.55; cursor:wait; }
+#page-signals .ep-delivery-connect-actions button.ep-delivery-clear-key { background:#fff; color:#505966; border-color:#d7dde5; }
+#page-signals .ep-delivery-connect-actions a { color:#3b526d; font-size:9px; font-weight:800; text-decoration:underline; text-underline-offset:2px; }
+#page-signals .ep-delivery-key-status { color:#596675; font-size:9px; line-height:1.45; margin:2px 0 4px; overflow-wrap:anywhere; }
+#page-signals .ep-delivery-key-status.connected { color:#14764f; }
+@media(max-width:520px) { #page-signals .ep-delivery-connect-actions input { flex-basis:100%; width:100%; } #page-signals .ep-delivery-connect-actions button { flex:1 1 auto; } }
 
 /* The dashboard's five-tile market strip and navigation also adapt on wide and narrow screens. */
 .market-strip-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); }
@@ -829,6 +842,18 @@ html, body { width:100%; max-width:100%; overflow-x:hidden; }
             <button type="button" class="active" data-ep-period="daily">Daily</button>
             <button type="button" data-ep-period="weekly">Weekly</button>
             <button type="button" data-ep-period="monthly">Monthly</button>
+          </div>
+          <div class="ep-delivery-connect" id="epDeliveryConnect">
+            <div class="ep-delivery-connect-copy"><strong>Connect NSE / BSE delivery data</strong><span>Deliverable quantity is published separately from price history. Add a free TejHQ API key once to load the exchange-derived delivery figures.</span></div>
+            <div class="ep-delivery-connect-actions">
+              <input type="password" id="epDeliveryApiKey" autocomplete="off" spellcheck="false" placeholder="Paste your free API key" aria-label="TejHQ delivery API key">
+              <button type="button" id="epDeliverySaveKey">Save key &amp; load</button>
+              <button type="button" class="ep-delivery-clear-key" id="epDeliveryRefresh">↻ Refresh</button>
+              <button type="button" class="ep-delivery-clear-key" id="epDeliveryClearKey" title="Remove the saved key">Clear</button>
+              <a href="https://tejhq.dev/keys" target="_blank" rel="noopener">Get free key ↗</a>
+            </div>
+            <div class="ep-delivery-key-status" id="epDeliveryKeyStatus" role="status" aria-live="polite">No delivery API key saved in this browser. You can still use the chart if the NSE archive feed is reachable.</div>
+            <small>Your key is saved only in this browser's local storage. It is not written into this HTML file or uploaded to GitHub.</small>
           </div>
           <div class="ep-delivery-card" id="epDeliveryPanel">
             <div class="ep-delivery-range" id="epDeliveryRange">LATEST 5 SESSIONS</div>
@@ -1807,14 +1832,51 @@ function epExtractNseDelivery(payload){
   deliveryPct:epNumber(row,['CH_DELIVERABLE_PERCENT','DELIV_PER','deliverablePercent','deliveryPercentage'])
  })).filter(x=>x.date&&x.traded!=null&&x.traded>0&&x.delivery!=null).sort((a,b)=>a.date.localeCompare(b.date));
 }
+async function epGetDeliveryApiKey(){try{return String(localStorage.getItem('equitypulse-tejhq-delivery-key')||'').trim();}catch(_){return '';}}
+function epSetDeliveryKeyStatus(message,connected=false){const el=document.getElementById('epDeliveryKeyStatus');if(!el)return;el.textContent=message;el.classList.toggle('connected',!!connected);}
+async function epFetchTejDelivery(c,t,apiKey){
+ const symbol=String(c?.symbol||'').replace(/\.(NS|BO)$/i,'').trim().toUpperCase();
+ const exchange=String(c?.exchange||'NSE').toLowerCase()==='bse'?'bse':'nse';
+ if(!symbol)throw new Error('The selected company does not have a usable exchange symbol.');
+ const latest=new Date(Number(t.asOf)*1000);const end=istDateString(latest);const startDate=new Date(latest);startDate.setUTCDate(startDate.getUTCDate()-220);const start=istDateString(startDate);
+ const url=`https://api.tejhq.dev/v1/delivery/${exchange}/${encodeURIComponent(symbol)}?from=${encodeURIComponent(start)}&to=${encodeURIComponent(end)}&limit=250`;
+ const key=`ep-tejhq-delivery:${exchange}:${symbol}:${start}:${end}`;
+ return cachedRequest(key,60*60*1000,async()=>{
+  const response=await timedFetch(url,{method:'GET',headers:{'Accept':'application/json','Authorization':`Bearer ${apiKey}`},credentials:'omit',cache:'no-store'},15000);
+  if(!response.ok){let detail='';try{const body=await response.json();detail=body?.message||body?.error||body?.detail||'';}catch(_){}if([401,402,403].includes(response.status))throw new Error(`TejHQ rejected the API key (HTTP ${response.status})${detail?`: ${detail}`:'. Check that you copied the free key correctly.'}`);throw new Error(`TejHQ delivery request failed (HTTP ${response.status})${detail?`: ${detail}`:''}`);}
+  const payload=await response.json();if(payload?.error)throw new Error(payload.error.message||payload.error);
+  const rows=Array.isArray(payload)?payload:(payload?.data||payload?.rows||payload?.results||[]);
+  if(!Array.isArray(rows))throw new Error('TejHQ returned an unexpected delivery-data format.');
+  const parsed=rows.map(row=>({
+   date:epParseNseDate(row.date||row.trade_date||row.timestamp),
+   traded:epNumber(row,['volume','traded_qty','total_traded_qty','totalTradedQty']),
+   delivery:epNumber(row,['delivery_qty','deliverable_qty','deliverableQuantity','deliveryQty']),
+   deliveryPct:epNumber(row,['delivery_pct','delivery_percent','deliverable_percent','deliveryPercentage'])
+  })).filter(x=>x.date&&x.traded!=null&&x.traded>0&&x.delivery!=null).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!parsed.length)throw new Error(`No delivery rows were returned for ${symbol} on ${exchange.toUpperCase()} in the selected date range.`);
+  return parsed;
+ });
+}
 async function epFetchNseDelivery(c,t){
  const symbol=String(c?.symbol||'').replace(/\.(NS|BO)$/i,'').toUpperCase();
- if(!symbol||c?.exchange==='BSE')throw new Error('NSE deliverable quantity feed is not applicable to this listing.');
- const latest=new Date(Number(t.asOf)*1000);const end=istDateString(latest);const startDate=new Date(latest);startDate.setUTCDate(startDate.getUTCDate()-45);const start=istDateString(startDate);
+ if(!symbol||c?.exchange==='BSE')throw new Error('NSE archive fallback is available only for NSE-listed shares.');
+ const latest=new Date(Number(t.asOf)*1000);const end=istDateString(latest);const startDate=new Date(latest);startDate.setUTCDate(startDate.getUTCDate()-220);const start=istDateString(startDate);
  const dmy=x=>{const [y,m,d]=x.split('-');return `${d}-${m}-${y}`;};
  const url=`https://www.nseindia.com/api/historical/securityArchives?from=${encodeURIComponent(dmy(start))}&to=${encodeURIComponent(dmy(end))}&symbol=${encodeURIComponent(symbol)}&dataType=priceVolumeDeliverable&series=EQ`;
  const key=`ep-nse-delivery:${symbol}:${start}:${end}`;
  return cachedRequest(key,60*60*1000,async()=>epExtractNseDelivery(await fetchResearchJson(url,60*60*1000)));
+}
+async function epFetchDelivery(c,t){
+ const apiKey=epGetDeliveryApiKey();
+ if(apiKey){
+  try{return await epFetchTejDelivery(c,t,apiKey);}catch(teError){
+   // Keep the NSE archive route as a secondary fallback if the keyed provider is temporarily unavailable.
+   try{const fallback=await epFetchNseDelivery(c,t);if(fallback.length)return fallback;}catch(_){}
+   throw teError;
+  }
+ }
+ try{const rows=await epFetchNseDelivery(c,t);if(rows.length)return rows;throw new Error('NSE archive returned no delivery rows.');}
+ catch(nseError){throw new Error(`${nseError.message} To load NSE/BSE delivery data reliably, get a free TejHQ API key using “Get free key” above, then paste it here. The key is stored only in this browser.`);}
 }
 function epAggregateDelivery(rows,period){
  if(period==='daily')return rows.slice(-5).map(x=>({...x,label:new Date(x.date+'T12:00:00Z').toLocaleDateString('en-IN',{day:'2-digit',month:'short',timeZone:'UTC'})}));
@@ -1860,7 +1922,7 @@ function epRenderDelivery(state){
  const avg=rows.length?rows.reduce((a,x)=>a+(x.deliveryPct??(x.traded?x.delivery/x.traded*100:0)),0)/rows.length:0;
  const insight=pct==null?'Delivery participation cannot be calculated from the returned fields.':pct>avg*1.1?'Delivery percentage is above the average of the displayed periods, indicating a higher share of trades moved to delivery.':pct<avg*.9?'Delivery percentage is below the average of the displayed periods; a larger share of traded quantity may have been intraday activity.':'Delivery percentage is broadly in line with the average of the displayed periods.';
  document.getElementById('epDeliveryInsight').innerHTML=`<b>INSIGHTS</b><p>${escHTML(insight)}</p>`;
- document.getElementById('epDeliverySource').textContent=`Source: NSE historical security archives · ${rows.length} ${period} periods shown · weighted delivery percentage from returned traded and deliverable quantities. Provider feed availability may vary.`;
+ document.getElementById('epDeliverySource').textContent=`Source: ${epGetDeliveryApiKey()?'TejHQ delivery API · underlying NSE / BSE exchange delivery reports':'NSE historical security archives'} · ${rows.length} ${period} periods shown · weighted delivery percentage from traded and deliverable quantities. End-of-day data only; not an intraday figure.`;
 }
 async function epLoadDelivery(c,t){
  const companyKey=String(c?.symbol||'').toUpperCase();if(!companyKey)return;
@@ -1868,7 +1930,7 @@ async function epLoadDelivery(c,t){
  const snapshot=epScreenshotDeliverySnapshot(c);
  const initial={company:c,technical:t,rows:[],snapshot};epRenderDelivery(initial);
  try{
-  const rows=await epFetchNseDelivery(c,t);
+  const rows=await epFetchDelivery(c,t);
   if(epTechActiveCompany!==companyKey)return;
   const usable=rows.filter(x=>x.traded>0&&x.delivery!=null);
   const resolved={company:c,technical:t,rows:usable,snapshot:usable.length?null:snapshot};
@@ -1876,8 +1938,8 @@ async function epLoadDelivery(c,t){
   epRenderDelivery(resolved);
  }catch(error){
   if(epTechActiveCompany!==companyKey)return;
-  if(snapshot){epRenderDelivery(initial);}
-  else{epRenderDelivery({company:c,technical:t,rows:[],snapshot:null});const src=document.getElementById('epDeliverySource');if(src)src.textContent=`Delivery feed unavailable: ${error.message}. Ordinary OHLCV history contains traded volume but not deliverable quantity; no delivery percentage has been estimated.`;}
+  if(snapshot){epRenderDelivery(initial);epSetDeliveryKeyStatus(`Live delivery feed unavailable: ${error.message} Showing only the supplied Kalyan Jewellers screenshot snapshot for 27 Nov 2026.`,false);}
+  else{epRenderDelivery({company:c,technical:t,rows:[],snapshot:null});const src=document.getElementById('epDeliverySource');if(src)src.textContent=`Delivery feed unavailable: ${error.message}. Ordinary OHLCV history contains traded volume but not deliverable quantity; no delivery percentage has been estimated.`;if(!epGetDeliveryApiKey())epSetDeliveryKeyStatus('No delivery API key saved. Use “Get free key” and paste it above to enable NSE / BSE delivery history.',false);else epSetDeliveryKeyStatus(`The saved key could not retrieve delivery history: ${error.message}`,false);}
  }
 }
 function epRenderDarkTechnical(t,c){
@@ -1894,6 +1956,11 @@ function epRenderDarkTechnical(t,c){
 function initTechDeliveryControls(){
  const tabs=document.getElementById('epDeliveryPeriodTabs');if(!tabs||tabs.dataset.bound)return;tabs.dataset.bound='true';
  tabs.addEventListener('click',e=>{const button=e.target.closest('[data-ep-period]');if(!button)return;epTechDeliveryPeriod=button.dataset.epPeriod;const cached=epTechDeliveryCache.get(epTechActiveCompany);if(cached)epRenderDelivery(cached);else{const snapshot=epScreenshotDeliverySnapshot(companies[selected]);epRenderDelivery({company:companies[selected],technical:researchCache[selected]?.tech,rows:[],snapshot});}});
+ const input=document.getElementById('epDeliveryApiKey'),save=document.getElementById('epDeliverySaveKey'),clear=document.getElementById('epDeliveryClearKey'),refresh=document.getElementById('epDeliveryRefresh');
+ if(epGetDeliveryApiKey())epSetDeliveryKeyStatus('A delivery API key is saved in this browser. Select a stock or refresh analysis to load its delivery history.',true);
+ if(save&&!save.dataset.bound){save.dataset.bound='true';save.addEventListener('click',async()=>{const value=String(input?.value||'').trim();if(!value){epSetDeliveryKeyStatus('Paste your free TejHQ API key first.',false);input?.focus();return;}try{localStorage.setItem('equitypulse-tejhq-delivery-key',value);}catch(_){epSetDeliveryKeyStatus('This browser blocked local storage. Enable site storage and try again.',false);return;}if(input)input.value='';epDeliveryEmpty('Loading exchange delivery history…');epSetDeliveryKeyStatus('Key saved locally. Checking delivery data for the selected stock…',true);const c=companies[selected],t=researchCache[selected]?.tech;if(c&&t){epTechDeliveryCache.delete(String(c.symbol||'').toUpperCase());await epLoadDelivery(c,t);}else epSetDeliveryKeyStatus('Key saved. Open News & signals or refresh analysis to load the selected stock.',true);});}
+ if(refresh&&!refresh.dataset.bound){refresh.dataset.bound='true';refresh.addEventListener('click',async()=>{const c=companies[selected],t=researchCache[selected]?.tech;if(!c||!t){epSetDeliveryKeyStatus('Load the selected stock’s technical history first, then refresh delivery data.',false);return;}refresh.disabled=true;refresh.textContent='Loading…';epTechDeliveryCache.delete(String(c.symbol||'').toUpperCase());try{await epLoadDelivery(c,t);}finally{refresh.disabled=false;refresh.textContent='↻ Refresh';}});}
+ if(clear&&!clear.dataset.bound){clear.dataset.bound='true';clear.addEventListener('click',async()=>{try{localStorage.removeItem('equitypulse-tejhq-delivery-key');}catch(_){}if(input)input.value='';epSetDeliveryKeyStatus('Saved delivery API key removed from this browser.',false);const c=companies[selected],t=researchCache[selected]?.tech;if(c&&t){epTechDeliveryCache.delete(String(c.symbol||'').toUpperCase());await epLoadDelivery(c,t);}});}
 }
 
 function technicalScore(t){let score=0,reasons=[];if(t.last.close>t.ema20){score+=10;reasons.push('Closing price is above EMA20.');}else reasons.push('Closing price is below EMA20.');if(t.ema20>t.ema50){score+=10;reasons.push('EMA20 is above EMA50.');}else reasons.push('EMA20 is not above EMA50.');if(t.ema50>t.ema200){score+=10;reasons.push('EMA50 is above EMA200, supporting the longer trend.');}else reasons.push('EMA50 is not above EMA200.');if(t.rsi>=50&&t.rsi<=65){score+=4;reasons.push('RSI is in a constructive 50–65 zone (+4).');}else if(t.rsi>=45&&t.rsi<70){score+=2;reasons.push('RSI is between 45 and 70 (+2).');}else if(t.rsi>70)reasons.push('RSI is above 70; momentum may be stretched.');else reasons.push('RSI is below 45; momentum is weak.');if(t.macd?.histogram>0){score+=3;reasons.push('MACD histogram is positive: MACD is above its signal line (+3).');}else if(t.macd?.histogram<0)reasons.push('MACD histogram is negative: MACD is below its signal line.');else reasons.push('MACD histogram is neutral or unavailable.');if(t.avgVol&&t.currentVol>t.avgVol*1.2&&t.last.close>t.prev.close){score+=3;reasons.push('Latest volume is over 1.2× its 20-session average on an up day (+3).');}else reasons.push('No strong upside-volume confirmation in the latest session.');return {score,reasons};}
