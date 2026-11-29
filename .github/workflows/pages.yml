@@ -23,6 +23,32 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Rebuild dashboard HTML from transfer parts
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64, gzip
+          root = Path(".")
+          parts = []
+          for i in range(1, 36):
+              p = root / "payload" / f"part{i:02d}.b64"
+              if not p.exists():
+                  raise SystemExit(f"Missing dashboard data part: {p}")
+              text = p.read_text(encoding="ascii").strip()
+              if i == 2:
+                  text = text[:6000]  # Remove four accidental trailing transfer characters.
+              parts.append(text)
+          encoded = "".join(parts)
+          if len(encoded) != 142956:
+              raise SystemExit(f"Unexpected encoded length: {len(encoded)} (expected 142956)")
+          compressed = base64.b64decode(encoded, validate=True)
+          html = gzip.decompress(compressed)
+          if b"<html" not in html[:2048].lower() or b"</html>" not in html[-4096:].lower():
+              raise SystemExit("Reconstructed file does not look like a complete HTML document")
+          (root / "EquityPulse_India_Pro.html").write_bytes(html)
+          print(f"Rebuilt dashboard: {len(html):,} bytes")
+          PY
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
