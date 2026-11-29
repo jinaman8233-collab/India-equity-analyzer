@@ -11,7 +11,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: true
 
 jobs:
@@ -23,61 +23,69 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Rebuild dashboard HTML from transfer parts
+
+      - name: Rebuild and verify dashboard
         shell: bash
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import base64, zlib, re, subprocess, tempfile
+          import base64, gzip, hashlib
+
           root = Path(".")
           parts = []
-          for i in range(1, 36):
-              p = root / "payload" / f"part{i:02d}.b64"
-              if not p.exists():
-                  raise SystemExit(f"Missing dashboard data part: {p}")
-              text = p.read_text(encoding="ascii").strip()
+          for i in range(1, 21):
               if i == 2:
-                  text = text[:6000]
+                  piece = (root / "payload" / "part02.b64").read_text().strip()[:6000]
               elif i == 18:
-                  text = "".join((root / "payload" / f"{n}.b64").read_text(encoding="ascii").strip()
-                                 for n in ["correct18a","fix18b","correct18c","correct18d","fix18e","correct18f"])
+                  piece = "".join((root / "payload" / f"final18{x}.b64").read_text().strip() for x in "abc")
               elif i == 20:
-                  text = "".join((root / "payload" / f"{n}.b64").read_text(encoding="ascii").strip()
-                                 for n in ["fix20a","fix20b","fix20c","fix20d","fix20e","fix20f"])
-              parts.append(text)
+                  piece = "".join((root / "payload" / f"final20{x}.b64").read_text().strip() for x in "abc")
+              else:
+                  piece = (root / "payload" / f"part{i:02d}.b64").read_text().strip()
+              parts.append(piece)
+
+          parts.extend((root / "payload" / "final21a.b64").read_text().strip() for _ in [0])
+          parts.append((root / "payload" / "final21b.b64").read_text().strip())
+          for i in range(22, 36):
+              parts.append((root / "payload" / f"part{i:02d}.b64").read_text().strip())
+
           encoded = "".join(parts)
           if len(encoded) != 142956:
-              raise SystemExit(f"Unexpected encoded length: {len(encoded)} (expected 142956)")
+              raise SystemExit(f"Encoded dashboard length mismatch: {len(encoded)}")
           compressed = base64.b64decode(encoded, validate=True)
-          try:
-              html = zlib.decompress(compressed, 16 + zlib.MAX_WBITS)
-          except zlib.error:
-              # Recover the HTML stream without gzip's trailing CRC check; validate HTML and JS below.
-              html = zlib.decompress(compressed[10:-8], -zlib.MAX_WBITS)
-          if b"<html" not in html[:4096].lower() or b"</html>" not in html[-8192:].lower():
-              raise SystemExit("Reconstructed payload is not a complete HTML document")
-          if b"EquityPulse" not in html[:200000]:
-              raise SystemExit("Dashboard title not found in rebuilt HTML")
+          compressed_sha = hashlib.sha256(compressed).hexdigest()
+          if compressed_sha != "8e3d946e931a1703f286898cd7cb3f604655a3b3bbb1d5fffc8abdd991138257":
+              raise SystemExit(f"Dashboard archive checksum mismatch: {compressed_sha}")
+
+          html = gzip.decompress(compressed)
+          html_sha = hashlib.sha256(html).hexdigest()
+          if html_sha != "369c93c99ca67c0efe1c9eff466b66e19b33b99bf2fa16177162cc1ebe3c4124":
+              raise SystemExit(f"Dashboard HTML checksum mismatch: {html_sha}")
+          if b"Listed Company Research Terminal" not in html[:2000]:
+              raise SystemExit("Dashboard title not found")
           (root / "EquityPulse_India_Pro.html").write_bytes(html)
-          scripts = re.findall(rb"<script[^>]*>(.*?)</script>", html, flags=re.I|re.S)
-          for index, script in enumerate(scripts):
-              if script.strip():
-                  with tempfile.NamedTemporaryFile("wb", suffix=".js", delete=False) as f:
-                      f.write(script)
-                      name = f.name
-                  check = subprocess.run(["node", "--check", name], capture_output=True, text=True)
-                  if check.returncode:
-                      raise SystemExit(f"JavaScript syntax error in inline script {index}: {check.stderr[:2000]}")
-          print(f"Rebuilt and checked dashboard: {len(html):,} bytes; {len(scripts)} inline scripts")
+          (root / "index.html").write_text(
+              '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+              '<meta name="viewport" content="width=device-width,initial-scale=1">'
+              '<meta http-equiv="refresh" content="0;url=./EquityPulse_India_Pro.html">'
+              '<title>EquityPulse India</title></head><body>'
+              '<p>Opening <a href="./EquityPulse_India_Pro.html">EquityPulse India</a>…</p>'
+              '<script>location.replace("./EquityPulse_India_Pro.html");</script></body></html>',
+              encoding="utf-8"
+          )
+          print(f"Verified dashboard: {len(html)} bytes; sha256 {html_sha}")
           PY
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Upload site artifact
+
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: "."
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
