@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>EquityPulse India | Listed Company Research Terminal</title>
+<title>India Equity Analyzer | Indian Listed Company Research</title>
 <style>
 :root{--ink:#111318;--muted:#69707d;--line:#e6e8ec;--paper:#f5f6f8;--white:#fff;--nav:#15181e;--nav2:#20242c;--green:#138a5b;--red:#c64d4d;--amber:#b78636;--blue:#4263a6;--shadow:0 10px 28px rgba(17,19,24,.06);--radius:16px}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}button,select{font:inherit}button{cursor:pointer}a{color:inherit}
@@ -166,16 +166,21 @@
 .market-strip-foot{display:block;width:100%;box-sizing:border-box;font-size:9px;color:#68717d;margin-top:10px;line-height:1.5;overflow-wrap:anywhere}
 .market-strip-foot a{font-weight:750;text-decoration:underline;text-underline-offset:2px}
 
-/* Live market widget: values are delivered by TradingView, not hard-coded snapshots. */
-.market-widget-card{width:100%;min-width:0;box-sizing:border-box;padding:8px 10px;background:#fff;border:1px solid #e1e5ea;border-radius:12px;box-shadow:0 2px 8px rgba(16,24,40,.025);overflow:hidden}
-#marketTickerMount{width:100%;min-width:0;min-height:64px;display:block;overflow:hidden}
-#marketTickerMount .tradingview-widget-container__widget{width:100%;min-height:54px}
-.market-widget-placeholder{min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 14px;color:#68717d;font-size:11px;line-height:1.5}
-.market-quick-links{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:9px}
-.market-quick-link{display:inline-flex;align-items:center;justify-content:center;border:1px solid #dfe3e8;background:#fff;border-radius:8px;padding:7px 9px;color:#4b5562;text-decoration:none;font-size:9px;font-weight:750;cursor:pointer}
-.market-quick-link:hover{background:#f5f7f9;border-color:#aeb7c3;color:#20252c}
-.market-strip-actions #marketStripUpdated{max-width:340px;white-space:normal;line-height:1.4}
-@media(max-width:760px){.market-widget-card{padding:5px}.market-quick-links{gap:5px}.market-quick-link{font-size:8px;padding:7px}.market-strip-actions #marketStripUpdated{max-width:none}}
+
+/* Native market quote cards: compact values and timestamps without third-party ticker badges. */
+.market-strip-grid{grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch}
+.market-tile{overflow:hidden}
+.market-tile-top b{white-space:normal;overflow-wrap:anywhere}
+.market-tile-value{font-size:clamp(14px,1.28vw,20px);white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.market-tile-change{min-height:16px}
+.market-tile-meta{min-height:34px;overflow-wrap:anywhere}
+.market-tile-converted{font-size:9px;color:#6d7480;margin-top:4px;line-height:1.4}
+.market-quote-link{color:inherit;text-decoration:none;display:block}
+.market-quote-status{display:inline-block;border:1px solid #dfe3e8;border-radius:999px;padding:2px 6px;font-size:8px;font-weight:800;color:#68717d;margin-top:6px}
+.market-quote-status.error{color:#a33d38;border-color:#efd4d2;background:#fff5f4}
+@media(max-width:1150px){.market-strip-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.market-strip-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.market-tile{padding:10px}.market-tile-value{font-size:clamp(14px,3.8vw,18px)}}
+@media(max-width:430px){.market-strip-grid{grid-template-columns:1fr 1fr}.market-tile-top{align-items:flex-start;flex-direction:column;gap:3px}}
 
 /* Research assistant */
 .assistant-intro{padding:17px 19px}.assistant-heading{display:flex;align-items:center;justify-content:space-between;gap:15px}.assistant-heading h2{font-size:22px;letter-spacing:-.04em;margin:3px 0}.assistant-heading p{font-size:11px;color:var(--muted);margin:0}.assistant-mark{height:44px;width:44px;border-radius:14px;background:#20242c;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:900;letter-spacing:.06em;flex:0 0 auto}.assistant-context{margin-top:12px;padding:8px 10px;background:#f7f8fa;border:1px solid var(--line);border-radius:8px;color:#626b77;font-size:9px}.assistant-layout{grid-template-columns:minmax(0,1.55fr) minmax(270px,.75fr);align-items:start}.assistant-main-card,.assistant-side-card{padding:17px}.assistant-chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 15px}.assistant-chips button{border:1px solid #dce1e7;background:#f8f9fb;border-radius:999px;padding:7px 10px;font-size:9px;font-weight:750;color:#3c444f}.assistant-chips button:hover{border-color:#adb6c2;background:#fff}.assistant-input-label{display:block;font-size:9px;font-weight:850;color:#626b77;margin-bottom:5px}.assistant-main-card textarea{width:100%;border:1px solid #dce1e7;border-radius:10px;padding:11px 12px;resize:vertical;font:12px/1.5 Inter,Segoe UI,Arial,sans-serif;outline:none}.assistant-main-card textarea:focus{border-color:#8994a2;box-shadow:0 0 0 3px rgba(80,95,115,.08)}.assistant-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.assistant-response{border:1px solid var(--line);border-radius:11px;background:#fff;padding:14px;margin-top:15px;min-height:175px}.assistant-response-empty{display:flex;flex-direction:column;gap:5px;color:#747d89;font-size:10px}.assistant-response-empty strong{font-size:12px;color:#303741}.assistant-answer-title{font-size:13px;font-weight:850;margin:0 0 10px}.assistant-answer-section{margin-top:11px}.assistant-answer-section h4{font-size:10px;margin:0 0 5px;color:#343b45}.assistant-answer-section p,.assistant-answer-section li{font-size:10px;line-height:1.6;color:#515a66}.assistant-answer-section p{margin:4px 0}.assistant-answer-section ul{padding-left:17px;margin:5px 0}.assistant-answer-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}.assistant-metric{padding:9px;background:#f7f8fa;border:1px solid #eaedf0;border-radius:8px;min-width:0}.assistant-metric small{display:block;color:#7b8490;font-size:8px}.assistant-metric b{display:block;font-size:12px;margin-top:3px;overflow-wrap:anywhere}.assistant-check-list{display:flex;flex-direction:column;gap:13px;margin-top:15px}.assistant-check-list>div{display:flex;gap:10px;align-items:flex-start}.assistant-check-list>div>b{font-size:9px;color:#9aa2ad;padding:3px 5px;border:1px solid var(--line);border-radius:5px}.assistant-check-list strong{display:block;font-size:10px}.assistant-check-list small{display:block;color:var(--muted);font-size:9px;line-height:1.45;margin-top:3px}.assistant-disclaimer{margin-top:17px;padding:10px;background:#f8f8f7;border:1px solid #e8e7e3;border-radius:8px;color:#68707a;font-size:9px;line-height:1.55}.assistant-source-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.assistant-source-links a{font-size:9px;font-weight:800;color:#47515e;text-decoration:underline;text-underline-offset:2px}
@@ -637,7 +642,7 @@ html, body { width:100%; max-width:100%; overflow-x:hidden; }
 <body>
 <div class="app">
 <aside class="sidebar">
-  <div class="brand"><div class="brand-mark">E</div><div><strong>EQUITYPULSE</strong><small>INDIA EQUITY RESEARCH</small></div></div>
+  <div class="brand"><div class="brand-mark">I</div><div><strong>INDIA EQUITY ANALYZER</strong><small>INDIA EQUITY RESEARCH</small></div></div>
   <div><div class="side-label">Recently viewed</div><div id="recentCompanies" class="company-list"></div></div>
   <div class="side-foot"><strong>Research workspace</strong><br>India · NSE & BSE listed equities<br>Live provider feeds · data coverage varies</div>
 </aside>
@@ -648,22 +653,24 @@ html, body { width:100%; max-width:100%; overflow-x:hidden; }
   </div>
     <section class="market-strip" id="globalMarketStrip" aria-label="Market indices and precious metals">
     <div class="market-strip-head">
-      <div><strong>MARKET PULSE</strong><span>NIFTY 50 · SENSEX · BANK NIFTY · MCX GOLD · MCX SILVER</span></div>
-      <div class="market-strip-actions"><span id="marketStripUpdated" role="status" aria-live="polite">Loading external market quotes…</span><button type="button" id="refreshMarketsBtn" class="market-refresh">↻ Reload quotes</button></div>
+      <div><strong>MARKET PULSE</strong><span>NIFTY 50 · SENSEX · BANK NIFTY · GOLD (COMEX REF) · SILVER (COMEX REF)</span></div>
+      <div class="market-strip-actions"><span id="marketStripUpdated" role="status" aria-live="polite">Loading latest available market quotes…</span><button type="button" id="refreshMarketsBtn" class="market-refresh">↻ Refresh markets</button></div>
     </div>
-    <div class="market-widget-card">
-      <div id="marketTickerMount" class="tradingview-widget-container" aria-label="Live market quote ticker">
-        <div class="tradingview-widget-container__widget"></div>
-        <div class="market-widget-placeholder">Connecting to the TradingView market feed. The provider's quote timestamp and any delay will be shown in the ticker.</div>
-      </div>
+    <div class="market-strip-grid" id="marketQuoteGrid" aria-live="polite">
+      <div class="market-tile"><div class="market-tile-top"><b>NIFTY 50</b><span>NSE INDEX</span></div><div class="market-tile-value">Loading…</div><div class="market-tile-meta">Fetching quote and timestamp</div></div>
+      <div class="market-tile"><div class="market-tile-top"><b>SENSEX</b><span>BSE INDEX</span></div><div class="market-tile-value">Loading…</div><div class="market-tile-meta">Fetching quote and timestamp</div></div>
+      <div class="market-tile"><div class="market-tile-top"><b>BANK NIFTY</b><span>NSE INDEX</span></div><div class="market-tile-value">Loading…</div><div class="market-tile-meta">Fetching quote and timestamp</div></div>
+      <div class="market-tile"><div class="market-tile-top"><b>GOLD</b><span>COMEX FUTURES</span></div><div class="market-tile-value">Loading…</div><div class="market-tile-meta">Indicative INR conversion, not MCX</div></div>
+      <div class="market-tile"><div class="market-tile-top"><b>SILVER</b><span>COMEX FUTURES</span></div><div class="market-tile-value">Loading…</div><div class="market-tile-meta">Indicative INR conversion, not MCX</div></div>
     </div>
     <div class="market-quick-links" aria-label="Index research shortcuts">
       <button type="button" class="market-quick-link index-market-link" data-market="nifty">NIFTY 50 constituents &amp; news ↗</button>
       <button type="button" class="market-quick-link index-market-link" data-market="sensex">SENSEX 30 constituents &amp; news ↗</button>
       <button type="button" class="market-quick-link index-market-link" data-market="bank">BANK NIFTY constituents &amp; news ↗</button>
-      <a class="market-quick-link" href="https://www.tradingview.com/markets/" target="_blank" rel="noopener">Open TradingView markets ↗</a>
+      <a class="market-quick-link" href="https://www.mcxindia.com/products/bullion/GOLD" target="_blank" rel="noopener">Official MCX Gold ↗</a>
+      <a class="market-quick-link" href="https://www.mcxindia.com/products/bullion/Silver" target="_blank" rel="noopener">Official MCX Silver ↗</a>
     </div>
-    <div class="market-strip-foot">Quotes are embedded from TradingView and refresh according to the provider's feed. The dashboard no longer fills these instruments with old fixed closing prices when a live feed fails. Exchange data may be delayed, restricted or unavailable, so check the timestamp and exchange-status label shown by TradingView before trading. <b>MCX GOLD1! and SILVER1!</b> are continuous front-month futures references (not retail jewellery rates or spot bullion). Sources: <a href="https://in.tradingview.com/symbols/NSE-NIFTY/" target="_blank" rel="noopener">NIFTY 50</a> · <a href="https://in.tradingview.com/symbols/BSE-SENSEX/" target="_blank" rel="noopener">SENSEX</a> · <a href="https://in.tradingview.com/symbols/NSE-BANKNIFTY/" target="_blank" rel="noopener">BANK NIFTY</a> · <a href="https://www.tradingview.com/symbols/MCX-GOLD1%21/" target="_blank" rel="noopener">MCX GOLD</a> · <a href="https://www.tradingview.com/symbols/MCX-SILVER1%21/" target="_blank" rel="noopener">MCX SILVER</a>.</div>
+    <div class="market-strip-foot">Index quotes are sourced from Yahoo Finance and may be delayed. Gold and silver cards use COMEX futures prices converted from USD per troy ounce to indicative INR per 10 g / kg using USD/INR. <strong>These metal estimates are not MCX contract quotes or retail bullion rates.</strong> For actual MCX contracts, use the official MCX pages above or your broker’s commodity feed. Each card shows the quote timestamp; unavailable data is shown as unavailable rather than replaced with an old fixed price. Sources: <a href="https://finance.yahoo.com/quote/%5ENSEI/" target="_blank" rel="noopener">NIFTY 50</a> · <a href="https://finance.yahoo.com/quote/%5EBSESN/" target="_blank" rel="noopener">SENSEX</a> · <a href="https://finance.yahoo.com/quote/%5ENSEBANK/" target="_blank" rel="noopener">BANK NIFTY</a> · <a href="https://finance.yahoo.com/quote/GC=F/" target="_blank" rel="noopener">COMEX Gold</a> · <a href="https://finance.yahoo.com/quote/SI=F/" target="_blank" rel="noopener">COMEX Silver</a>.</div>
   </section>
   <div class="content">
     <div class="header">
@@ -809,7 +816,7 @@ html, body { width:100%; max-width:100%; overflow-x:hidden; }
       <section class="ep-tech-terminal" id="epTechnicalTerminal" aria-label="Technical analysis terminal">
         <div class="ep-tech-head">
           <div>
-            <div class="ep-tech-eyebrow">EQUITYPULSE · TECHNICALS</div>
+            <div class="ep-tech-eyebrow">INDIA EQUITY ANALYZER · TECHNICALS</div>
             <h2>Technical analysis</h2>
             <p>Price levels, moving averages and delivery participation for the selected stock</p>
           </div>
@@ -1121,7 +1128,7 @@ html, body { width:100%; max-width:100%; overflow-x:hidden; }
   </div>
 
     <!-- Floating AI research assistant: available across every dashboard page -->
-    <button type="button" class="assistant-fab" id="assistantFab" aria-label="Open AI research assistant" aria-expanded="false" aria-controls="assistantWidget" title="Ask EquityPulse AI">
+    <button type="button" class="assistant-fab" id="assistantFab" aria-label="Open AI research assistant" aria-expanded="false" aria-controls="assistantWidget" title="Ask India Equity Analyzer AI">
       <span class="assistant-fab-spark">✦</span><span class="assistant-fab-label">AI</span>
     </button>
     <div class="assistant-widget" id="assistantWidget" aria-hidden="true">
@@ -1129,7 +1136,7 @@ html, body { width:100%; max-width:100%; overflow-x:hidden; }
         <header class="assistant-widget-header">
           <div class="assistant-widget-brand">
             <span class="assistant-widget-brand-icon">AI</span>
-            <span class="assistant-widget-brand-copy"><b id="assistantWidgetTitle">EquityPulse Assistant</b><small id="assistantCompanyLabel">Selected company context</small></span>
+            <span class="assistant-widget-brand-copy"><b id="assistantWidgetTitle">India Equity Analyzer Assistant</b><small id="assistantCompanyLabel">Selected company context</small></span>
           </div>
           <div class="assistant-widget-controls">
             <button type="button" id="assistantNewChatBtn" aria-label="Start a new assistant chat" title="Clear chat and start again">↺</button>
@@ -2605,7 +2612,7 @@ function executeEquitySimOrder(){const x=equitySimInputs();if(!x.symbol||!(x.qty
  simState.stockTrades.push({date:new Date().toLocaleString('en-IN'),side:x.side,symbol:x.symbol,name:x.name,qty:x.qty,price:x.price,notional,charge,pnl});simSaveState();renderEquitySimulator();document.getElementById('eqSimPreviewBox').innerHTML=`<b class="sim-positive">Simulated ${x.side} recorded.</b><br>${x.qty} ${mfEsc(x.symbol)} at ${simMoney(x.price)}. No exchange or broker order was placed.`;
 }
 function resetAllSimulations(){if(!confirm('Reset the complete virtual account to ₹10,00,000 and delete all stock / F&O paper trades stored in this browser?'))return;simState={cash:SIM_START_CASH,reserved:0,realized:0,stocks:[],stockTrades:[],derivatives:[],derivativeTrades:[]};simSaveState();renderEquitySimulator();renderFnoSimulator();document.getElementById('eqSimPreviewBox').textContent='Virtual account reset to ₹10,00,000.';}
-function exportEquitySimCsv(){const rows=[['Date','Side','Symbol','Quantity','Price','Notional','Demo cost','Realised P&L'],...simState.stockTrades.map(x=>[x.date,x.side,x.symbol,x.qty,x.price,x.notional,x.charge,x.pnl??''])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='EquityPulse_Stock_Simulation_Trades.csv';a.click();URL.revokeObjectURL(url);}
+function exportEquitySimCsv(){const rows=[['Date','Side','Symbol','Quantity','Price','Notional','Demo cost','Realised P&L'],...simState.stockTrades.map(x=>[x.date,x.side,x.symbol,x.qty,x.price,x.notional,x.charge,x.pnl??''])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='India Equity Analyzer_Stock_Simulation_Trades.csv';a.click();URL.revokeObjectURL(url);}
 function getFnoInputs(){return {underlying:document.getElementById('fnoUnderlying').value.trim().toUpperCase(),contract:document.getElementById('fnoContractType').value,optionType:document.getElementById('fnoOptionType').value,side:document.getElementById('fnoSide').value,expiry:document.getElementById('fnoExpiry').value,strike:Number(document.getElementById('fnoStrike').value),lotSize:Math.floor(Number(document.getElementById('fnoLotSize').value)),lots:Math.floor(Number(document.getElementById('fnoLots').value)),entry:Number(document.getElementById('fnoEntry').value),underlyingRef:Number(document.getElementById('fnoUnderlyingRef').value),marginPct:Number(document.getElementById('fnoMarginPct').value)};}
 function calcFnoNumbers(x){const totalQty=x.lotSize*x.lots,notional=(x.contract==='FUT'?x.entry:x.underlyingRef)*totalQty,margin=x.contract==='FUT'||x.side==='SELL'?notional*x.marginPct/100:0,premium=x.contract==='OPT'?x.entry*totalQty:0;return {totalQty,notional,margin,premium};}
 function fnoPnlAtExpiry(x,spot){const q=x.lotSize*x.lots;if(x.contract==='FUT')return (x.side==='BUY'?1:-1)*(spot-x.entry)*q;const intrinsic=x.optionType==='CE'?Math.max(spot-x.strike,0):Math.max(x.strike-spot,0);return (x.side==='BUY'?1:-1)*(intrinsic-x.entry)*q;}
@@ -2632,18 +2639,19 @@ function initSimulators(){
 
 let dashboardAutoRefreshEnabled=true;
 let dashboardAutoRefreshTimer=null;
-const dashboardAutoRefreshClock={quote:0,overviewChart:0,research:0,index:0,fundamentals:0,delivery:0,mutualFunds:0,peers:0};
+const dashboardAutoRefreshClock={quote:0,overviewChart:0,research:0,index:0,fundamentals:0,delivery:0,mutualFunds:0,peers:0,market:0};
 let dashboardFundamentalRefreshBusy=false;
 function setDashboardAutoRefreshEnabled(enabled){
  dashboardAutoRefreshEnabled=!!enabled;
  const button=document.getElementById('autoUpdateToggleBtn');
- if(button){button.textContent=dashboardAutoRefreshEnabled?'Auto: ON':'Auto: OFF';button.setAttribute('aria-pressed',dashboardAutoRefreshEnabled?'true':'false');button.title=dashboardAutoRefreshEnabled?'Automatic refresh is ON. Quotes: about every minute during exchange hours; technicals: every 5 minutes during market hours; news: every 15 minutes; financial statements / shareholding: every 6 hours when their page is open; mutual-fund NAVs: checked every 6 hours and published daily. IPO calendar and simulated F&O values are not live feeds.':'Automatic refresh is OFF for dashboard modules. The embedded TradingView ticker manages its own feed; Reload quotes remains available.';}
+ if(button){button.textContent=dashboardAutoRefreshEnabled?'Auto: ON':'Auto: OFF';button.setAttribute('aria-pressed',dashboardAutoRefreshEnabled?'true':'false');button.title=dashboardAutoRefreshEnabled?'Automatic refresh is ON. Market cards refresh about every minute while this dashboard is open; company quotes update during market hours; technicals, news, filings and NAVs follow their provider publication cycles.':'Automatic refresh is OFF. Market cards and dashboard modules can still be refreshed manually using their Refresh buttons.';}
  try{localStorage.setItem('equitypulse-auto-refresh',dashboardAutoRefreshEnabled?'on':'off');}catch(_){/* Browser storage can be disabled; the in-page setting still works. */}
 }
 async function runDashboardAutoRefresh(force=false){
  if(!dashboardAutoRefreshEnabled||document.visibilityState!=='visible'||!selected)return;
  const now=Date.now(),id=selected,page=document.querySelector('.page.active')?.id.replace(/^page-/,'')||'overview';
  const marketOpen=typeof indiaEquitySessionOpen==='function'&&indiaEquitySessionOpen();
+ if(force||now-dashboardAutoRefreshClock.market>=60*1000){dashboardAutoRefreshClock.market=now;refreshGlobalMarketStrip(false);}
  // Stock quote refresh: one-minute cadence during regular NSE/BSE cash-market hours.
  if(marketOpen&&(force||now-dashboardAutoRefreshClock.quote>=60*1000)){
   dashboardAutoRefreshClock.quote=now;loadLatestQuote();
@@ -2741,53 +2749,115 @@ async function refreshCurrentPageData(){
 document.getElementById("refreshPageBtn")?.addEventListener("click",refreshCurrentPageData);
 
 
-// --- TradingView-powered market pulse ---
-// Replaces the Moneycontrol snapshot endpoint that could keep returning the
-// previous session close during a new trading session. TradingView owns quote polling
-// and displays its own delay / exchange-status labels.
-const GLOBAL_MARKET_TICKERS=[
- {symbol:'NSE:NIFTY',title:'NIFTY 50'},
- {symbol:'BSE:SENSEX',title:'SENSEX'},
- {symbol:'NSE:BANKNIFTY',title:'BANK NIFTY'},
- {symbol:'MCX:GOLD1!',title:'MCX GOLD'},
- {symbol:'MCX:SILVER1!',title:'MCX SILVER'}
+// --- India Equity Analyzer market pulse ---
+// Uses the same Yahoo Finance chart + browser relay already used elsewhere in this dashboard.
+// NIFTY / SENSEX / BANK NIFTY are index levels. Gold and silver are COMEX futures references.
+const GLOBAL_MARKET_INSTRUMENTS=[
+ {key:'nifty',label:'NIFTY 50',exchange:'NSE INDEX',symbol:'^NSEI',kind:'index',url:'https://finance.yahoo.com/quote/%5ENSEI/'},
+ {key:'sensex',label:'SENSEX',exchange:'BSE INDEX',symbol:'^BSESN',kind:'index',url:'https://finance.yahoo.com/quote/%5EBSESN/'},
+ {key:'bank',label:'BANK NIFTY',exchange:'NSE INDEX',symbol:'^NSEBANK',kind:'index',url:'https://finance.yahoo.com/quote/%5ENSEBANK/'},
+ {key:'gold',label:'GOLD',exchange:'COMEX FUTURES',symbol:'GC=F',kind:'gold',url:'https://finance.yahoo.com/quote/GC=F/'},
+ {key:'silver',label:'SILVER',exchange:'COMEX FUTURES',symbol:'SI=F',kind:'silver',url:'https://finance.yahoo.com/quote/SI=F/'}
 ];
-let marketWidgetReloading=false;
+let globalMarketQuoteBusy=false;
+let globalMarketLastLoaded=0;
+let globalMarketFxQuote=null;
 function marketClockLabel(){return new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date())+' IST';}
-function renderMarketWidgetFallback(message){
- const mount=document.getElementById('marketTickerMount');
- if(mount)mount.innerHTML=`<div class="market-widget-placeholder">${escHTML(message)}<br><a href="https://www.tradingview.com/markets/" target="_blank" rel="noopener">Open TradingView markets ↗</a></div>`;
+function marketNumber(value,digits=2){return Number(value).toLocaleString('en-IN',{minimumFractionDigits:digits,maximumFractionDigits:digits});}
+function marketTimeLabel(seconds){
+ if(!Number.isFinite(Number(seconds))||Number(seconds)<=0)return 'Timestamp unavailable';
+ return new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(Number(seconds)*1000))+' IST';
 }
-function loadTradingViewMarketTape(){
- if(marketWidgetReloading)return;
- const mount=document.getElementById('marketTickerMount'),stamp=document.getElementById('marketStripUpdated'),button=document.getElementById('refreshMarketsBtn');
- if(!mount)return;
- marketWidgetReloading=true;
- if(button){button.disabled=true;button.textContent='↻ Loading…';}
- if(stamp)stamp.textContent='Connecting to TradingView market quotes…';
- mount.innerHTML='<div class="tradingview-widget-container__widget"></div><div class="market-widget-placeholder">Loading NIFTY 50, SENSEX, BANK NIFTY, MCX GOLD and MCX SILVER…</div>';
- const config={
-  symbols:GLOBAL_MARKET_TICKERS.map(x=>({proName:x.symbol,title:x.title})),
-  showSymbolLogo:false,
-  colorTheme:'light',
-  isTransparent:false,
-  displayMode:'regular',
-  locale:'en'
- };
- const script=document.createElement('script');
- script.type='text/javascript';script.async=true;
- script.src='https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
- script.textContent=JSON.stringify(config);
- script.onload=()=>{if(stamp)stamp.textContent=`TradingView widget loaded · reloaded ${marketClockLabel()} · use quote timestamp shown inside ticker`;};
- script.onerror=()=>{renderMarketWidgetFallback('The TradingView market widget could not be loaded in this browser. The dashboard is not showing old cached prices as live quotes.');if(stamp)stamp.textContent='Market widget unavailable · source links remain available';};
- mount.appendChild(script);
- if(button){button.disabled=false;button.textContent='↻ Reload quotes';}
- marketWidgetReloading=false;
+function marketExtractQuote(result){
+ const meta=result?.meta||{},q=result?.indicators?.quote?.[0]||{},timestamps=result?.timestamp||[];
+ let lastIndex=-1;
+ for(let i=timestamps.length-1;i>=0;i--){
+  const close=Number(q.close?.[i]);
+  if(Number.isFinite(close)&&close>0){lastIndex=i;break;}
+ }
+ let price=Number(meta.regularMarketPrice);
+ if(!(Number.isFinite(price)&&price>0)&&lastIndex>=0)price=Number(q.close[lastIndex]);
+ if(!(Number.isFinite(price)&&price>0))throw new Error('Provider returned no usable price.');
+ let previous=Number(meta.chartPreviousClose??meta.previousClose??meta.regularMarketPreviousClose);
+ if(!(Number.isFinite(previous)&&previous>0)){
+  const daily=Number(q.close?.filter(v=>Number.isFinite(Number(v))&&Number(v)>0).at(-2));
+  previous=daily>0?daily:null;
+ }
+ const timestamp=Number(meta.regularMarketTime)||Number(timestamps[lastIndex])||0;
+ const change=Number.isFinite(previous)&&previous>0?price-previous:null;
+ const changePct=change!=null?change/previous*100:null;
+ return {price,previous,change,changePct,timestamp,currency:meta.currency||'',marketState:meta.marketState||'',exchange:meta.fullExchangeName||meta.exchangeName||''};
+}
+function marketTileHtml(item,quote,fxQuote){
+ if(!quote||quote.error){
+  return '<div class="market-tile"><div class="market-tile-top"><b>'+escHTML(item.label)+'</b><span>'+escHTML(item.exchange)+'</span></div><div class="market-tile-value">Not available</div><div class="market-tile-meta">'+escHTML(quote?.error||'Quote not returned')+'</div><span class="market-quote-status error">DATA UNAVAILABLE</span></div>';
+ }
+ const pct=quote.changePct,moveClass=pct==null?'neutral':pct>0?'positive':pct<0?'negative':'neutral';
+ const moveText=pct==null?'Change not returned':(quote.change>=0?'+':'')+marketNumber(quote.change,2)+' ('+(pct>=0?'+':'')+marketNumber(pct,2)+'%)';
+ let value=marketNumber(quote.price,2),converted='';
+ let unit=item.kind==='index'?'Index points':'USD / troy oz';
+ if(item.kind==='gold'&&fxQuote?.price>0){
+  const inr10g=quote.price*fxQuote.price*10/31.1034768;
+  value='₹'+marketNumber(inr10g,0)+' / 10 g';
+  converted='COMEX: $'+marketNumber(quote.price,2)+' / troy oz · USD/INR '+marketNumber(fxQuote.price,3);
+  unit='Indicative INR conversion · not MCX';
+ }else if(item.kind==='silver'&&fxQuote?.price>0){
+  const inrKg=quote.price*fxQuote.price*1000/31.1034768;
+  value='₹'+marketNumber(inrKg,0)+' / kg';
+  converted='COMEX: $'+marketNumber(quote.price,2)+' / troy oz · USD/INR '+marketNumber(fxQuote.price,3);
+  unit='Indicative INR conversion · not MCX';
+ }else if(item.kind!=='index'){
+  value='$'+marketNumber(quote.price,2);
+ }
+ const freshness=quote.timestamp?marketTimeLabel(quote.timestamp):'Timestamp unavailable';
+ const state=quote.marketState?String(quote.marketState).replace(/([a-z])([A-Z])/g,'$1 $2'):'Provider status not supplied';
+ return '<div class="market-tile"><a class="market-quote-link" href="'+item.url+'" target="_blank" rel="noopener"><div class="market-tile-top"><b>'+escHTML(item.label)+'</b><span>'+escHTML(item.exchange)+'</span></div><div class="market-tile-value">'+value+'</div><div class="market-tile-change '+moveClass+'">'+escHTML(moveText)+'</div><div class="market-tile-meta">'+escHTML(unit)+'<br>As of '+escHTML(freshness)+'</div>'+(converted?'<div class="market-tile-converted">'+escHTML(converted)+'</div>':'')+'<span class="market-quote-status">'+escHTML(state)+'</span></a></div>';
+}
+async function refreshGlobalMarketStrip(force=false){
+ if(globalMarketQuoteBusy)return;
+ const now=Date.now();
+ if(!force&&now-globalMarketLastLoaded<60*1000)return;
+ const grid=document.getElementById('marketQuoteGrid'),stamp=document.getElementById('marketStripUpdated'),button=document.getElementById('refreshMarketsBtn');
+ if(!grid)return;
+ globalMarketQuoteBusy=true;
+ if(button){button.disabled=true;button.textContent='↻ Updating…';}
+ if(stamp)stamp.textContent='Fetching latest available Yahoo Finance quotes…';
+ grid.innerHTML=GLOBAL_MARKET_INSTRUMENTS.map(item=>'<div class="market-tile"><div class="market-tile-top"><b>'+escHTML(item.label)+'</b><span>'+escHTML(item.exchange)+'</span></div><div class="market-tile-value">Updating…</div><div class="market-tile-meta">Requesting latest available data</div></div>').join('');
+ try{
+  const requests=await Promise.allSettled([
+   ...GLOBAL_MARKET_INSTRUMENTS.map(item=>fetchYahooChart(item.symbol,{range:'5d',interval:'1m'})),
+   fetchYahooChart('INR=X',{range:'5d',interval:'1m'})
+  ]);
+  const quotes={};
+  GLOBAL_MARKET_INSTRUMENTS.forEach((item,i)=>{
+   quotes[item.key]=requests[i].status==='fulfilled'?marketExtractQuote(requests[i].value):{error:requests[i].reason?.message||'Quote provider unavailable'};
+  });
+  let fxQuote=null;
+  if(requests[5].status==='fulfilled'){
+   try{fxQuote=marketExtractQuote(requests[5].value);}catch(_){fxQuote=null;}
+  }
+  globalMarketFxQuote=fxQuote;
+  grid.innerHTML=GLOBAL_MARKET_INSTRUMENTS.map(item=>marketTileHtml(item,quotes[item.key],fxQuote)).join('');
+  const okCount=Object.values(quotes).filter(x=>!x.error).length;
+  const latestTimestamp=Math.max(0,...Object.values(quotes).filter(x=>!x.error).map(x=>Number(x.timestamp)||0));
+  if(stamp){
+   const asOf=latestTimestamp?marketTimeLabel(latestTimestamp):'no provider timestamp';
+   stamp.textContent=okCount+'/5 instruments returned · Yahoo Finance delayed/subject to availability · latest quote '+asOf;
+  }
+  globalMarketLastLoaded=Date.now();
+ }catch(e){
+  grid.innerHTML=GLOBAL_MARKET_INSTRUMENTS.map(item=>marketTileHtml(item,{error:e.message},null)).join('');
+  if(stamp)stamp.textContent='Market quote refresh failed · old prices were not retained';
+  globalMarketLastLoaded=Date.now();
+ }finally{
+  globalMarketQuoteBusy=false;
+  if(button){button.disabled=false;button.textContent='↻ Refresh markets';}
+ }
 }
 function initGlobalMarketStrip(){
  const button=document.getElementById('refreshMarketsBtn');
- button?.addEventListener('click',loadTradingViewMarketTape);
- loadTradingViewMarketTape();
+ button?.addEventListener('click',()=>refreshGlobalMarketStrip(true));
+ refreshGlobalMarketStrip(true);
 }
 
 // --- Local, explainable company research copilot ---
@@ -2867,7 +2937,7 @@ function appendAssistantTurn(role,content,isHtml=false){
  const box=document.getElementById('assistantResponse');if(!box)return null;
  box.querySelector('.assistant-chat-empty')?.remove();
  const turn=document.createElement('article');turn.className='assistant-chat-turn '+role;
- const meta=document.createElement('div');meta.className='assistant-turn-meta';meta.textContent=role==='user'?'You':'EquityPulse research assistant';
+ const meta=document.createElement('div');meta.className='assistant-turn-meta';meta.textContent=role==='user'?'You':'India Equity Analyzer research assistant';
  const body=document.createElement('div');body.className='assistant-turn-body';
  if(isHtml)body.innerHTML=content;else body.textContent=content;
  turn.append(meta,body);
