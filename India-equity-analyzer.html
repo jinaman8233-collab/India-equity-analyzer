@@ -2055,10 +2055,10 @@ function update(){
  document.getElementById('tickerText').textContent=`${c.exchange||'NSE'}: ${c.symbol} · ${c.isin?`ISIN ${c.isin}`:'Indian listed equity'}`;
  const pill=document.getElementById('listingPill');pill.textContent=`${c.exchange||'NSE'} LISTED`;pill.className='pill listed';
  document.getElementById('periodPill').textContent=c.financialPeriod||'Loading company data…';
- const price=c.liveQuote?.price??c.price;const mcap=c.mcap;const qRev=c.qRevenue,qPat=c.qPat;
+ const sessionClock=indiaMarketClock();const quoteFresh=c.liveQuote&&c.liveQuote.time&&(!sessionClock.isOpen||quoteDateKey(c.liveQuote.time)===sessionClock.dateKey);const price=quoteFresh?c.liveQuote.price:(sessionClock.isOpen?null:(c.liveQuote?.price??c.price));const priceAsOf=quoteFresh?`Provider quote · ${formatMarketTime(c.liveQuote.time)}`:sessionClock.isOpen?`Today’s quote unavailable · last snapshot ${c.dataAsOf||'date not confirmed'}`:(c.liveQuote?.time?`Last provider quote · ${formatMarketTime(c.liveQuote.time)}`:`Snapshot · ${c.dataAsOf||'date not confirmed'} · not live`);const mcap=c.mcap;const qRev=c.qRevenue,qPat=c.qPat;
  const yoyFoot=v=>v==null?'Not available':`${v>=0?'+':''}${Number(v).toFixed(1)}% YoY`;
  document.getElementById('kpiGrid').innerHTML=[
-  kpi('Share price',price==null?'Not returned':'₹'+fmt(price,2),c.priceDate||c.dataAsOf||'Latest provider quote'),
+  kpi('Share price',price==null?'Live quote unavailable':'₹'+fmt(price,2),priceAsOf),
   kpi('Market capitalisation',mcap==null?'Not returned':shortMcap(mcap),'Source-reported · ₹ crore'),
   kpi('P/E ratio',c.pe==null?'Not returned':fmt(c.pe,1)+'x','Trailing valuation multiple'),
   kpi(c.revenueLabel||'Latest quarterly revenue',qRev==null?'Not returned':'₹'+fmt(qRev,2)+' Cr',yoyFoot(c.revYoy)),
@@ -2343,10 +2343,11 @@ function latestWeekdayInIST(){const [yy,mm,dd]=istDateString().split('-').map(Nu
 function formatMarketDate(value){return new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric'}).format(value instanceof Date?value:new Date(value*1000));}
 function formatMarketTime(seconds){if(!seconds)return 'Time unavailable';return new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(seconds*1000))+' IST';}
 function setPriceStatus(message,state=''){const el=document.getElementById('liveStatusTag');if(el){el.textContent=message;el.style.color=state==='error'?'var(--red)':state==='good'?'var(--green)':'';}}
-async function fetchYahooChart(symbol,params){
+async function fetchYahooChart(symbol,params,forceFresh=false){
   const query=new URLSearchParams(params).toString();
-  const yahooUrl=`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?${query}`;
-  const ttl=params.range==='1d'?60000:(params.range==='5d'?120000:(params.range==='2y'?300000:3600000));
+  const baseUrl=`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?${query}`;
+  const yahooUrl=forceFresh?baseUrl+'&_iea_refresh='+Date.now():baseUrl;
+  const ttl=forceFresh?0:(params.range==='1d'?60000:(params.range==='5d'?120000:(params.range==='2y'?300000:3600000)));
   return cachedRequest('chart:'+yahooUrl,ttl,async()=>{
     const body=await fetchResearchJson(yahooUrl,ttl);
     const result=body?.chart?.result?.[0];
@@ -2361,30 +2362,73 @@ function syncPriceCompany(){
  const attribution=document.getElementById('priceDataAttribution');if(attribution)attribution.textContent=`Market data symbol: ${symbol} · Yahoo Finance feed`;
  const output=document.getElementById('historicalPriceResult');if(output){output.dataset.loaded='false';output.innerHTML='<div class="empty-state"><strong>Choose a date</strong>Press “Get share price” to retrieve OHLC and volume for the selected trading session.</div>';}
 }
-function renderLiveQuote(c){
-  const q=c.liveQuote;
-  const displayPrice=q?.price??c.price;
-  document.getElementById('livePrice').textContent=displayPrice!=null?`₹${fmt(displayPrice,2)}`:'—';
-  if(q){const positive=q.change>=0;const changeEl=document.getElementById('liveChange');changeEl.textContent=`${positive?'+':''}₹${fmt(q.change,2)} (${positive?'+':''}${fmt(q.changePct,2)}%) vs previous close`;changeEl.className='price-hero-sub '+(positive?'positive':'negative');document.getElementById('liveTimestamp').textContent=`${q.exchange||'NSE'} · ${formatMarketTime(q.time)} · delayed / indicative`;setPriceStatus('Quote updated','good');}
-  else if(displayPrice!=null){document.getElementById('liveChange').textContent='Latest reported close snapshot · no live quote received';document.getElementById('liveChange').className='price-hero-sub';document.getElementById('liveTimestamp').textContent=c.dataAsOf?`Screener / CMOTS snapshot · ${c.dataAsOf}`:'Provider close snapshot · timestamp not confirmed';setPriceStatus('Showing reported close','good');}
-  else{document.getElementById('liveChange').textContent='No online quote or cached closing price received';document.getElementById('liveChange').className='price-hero-sub';}
+function quoteDateKey(seconds){
+ if(!Number.isFinite(Number(seconds))||Number(seconds)<=0)return '';
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(Number(seconds)*1000));
+ const values=Object.fromEntries(parts.map(p=>[p.type,p.value]));
+ return `${values.year}-${values.month}-${values.day}`;
 }
-async function loadLatestQuote(){
-  const id=selected, token=++quoteRequestToken, symbol=companyYahooSymbol(id);
-  setPriceStatus('Updating quote…');
-  try{
-    const result=await fetchYahooChart(symbol,{range:'1d',interval:'1d'});
-    if(token!==quoteRequestToken||id!==selected)return;
-    const m=result.meta||{};const price=Number(m.regularMarketPrice);
-    if(!Number.isFinite(price))throw new Error('Latest price is not available from the provider.');
-    const prev=Number(m.chartPreviousClose);const change=Number.isFinite(prev)?price-prev:0;
-    const c=companies[id];c.liveQuote={price,change,changePct:prev?change/prev*100:0,previousClose:prev||null,dayRange:[m.regularMarketDayLow,m.regularMarketDayHigh],yearRange:[m.fiftyTwoWeekLow,m.fiftyTwoWeekHigh],volume:m.regularMarketVolume,time:m.regularMarketTime,exchange:m.fullExchangeName||c.exchange||'NSE'};
-    c.price=price;c.priceDate=`Provider quote · ${formatMarketTime(m.regularMarketTime)}`;c.exchange=m.exchangeName==='BSE'?'BSE':(c.exchange||'NSE');
-    if(c.liveQuote.yearRange.every(Number.isFinite))c.range=c.liveQuote.yearRange;
-    renderLiveQuote(c);
-    // Refresh dependent price fields in the overview and the peer comparison.
-    update();renderLiveQuote(c);
-  }catch(err){if(token!==quoteRequestToken||id!==selected)return;setPriceStatus('Quote unavailable','error');renderLiveQuote(companies[id]);document.getElementById('liveTimestamp').textContent=err.message+' · Check your internet connection or try again.';}
+function renderLiveQuote(c){
+ const q=c.liveQuote,clock=indiaMarketClock();
+ const isToday=!!(q?.time&&quoteDateKey(q.time)===clock.dateKey);
+ const quoteUsable=!!q&&(!clock.isOpen||isToday);
+ const displayPrice=quoteUsable?q.price:(clock.isOpen?null:(q?.price??c.price));
+ const priceEl=document.getElementById('livePrice');
+ if(priceEl)priceEl.textContent=displayPrice!=null?`₹${fmt(displayPrice,2)}`:'—';
+ const changeEl=document.getElementById('liveChange'),timeEl=document.getElementById('liveTimestamp');
+ if(quoteUsable){
+  const positive=Number(q.change)>=0;
+  if(changeEl){changeEl.textContent=q.change==null?'Provider quote received · daily change not supplied':`${positive?'+':''}₹${fmt(q.change,2)} (${positive?'+':''}${fmt(q.changePct,2)}%) vs previous close`;changeEl.className='price-hero-sub '+(positive?'positive':'negative');}
+  if(timeEl)timeEl.textContent=`${q.exchange||'NSE'} · ${formatMarketTime(q.time)} · provider timestamp`;
+  setPriceStatus('Quote updated','good');
+ }else if(clock.isOpen){
+  if(changeEl){changeEl.textContent='Waiting for today’s quote. Previous-session prices are hidden while the market is open.';changeEl.className='price-hero-sub negative';}
+  if(timeEl)timeEl.textContent=q?.time?`Last provider response: ${formatMarketTime(q.time)} · stale for today`:`Historical snapshot: ${c.dataAsOf||'date not confirmed'} · not live`;
+  setPriceStatus('Today’s quote unavailable','error');
+ }else if(displayPrice!=null){
+  if(changeEl){changeEl.textContent=quoteUsable?'Last provider quote · market is not currently trading':'Historical source snapshot · not a live quote';changeEl.className='price-hero-sub';}
+  if(timeEl)timeEl.textContent=quoteUsable?`Last quote · ${formatMarketTime(q.time)}`:c.dataAsOf?`Source snapshot · ${c.dataAsOf} · not live`:'Provider closing price · timestamp not confirmed';
+  setPriceStatus('Last available close','good');
+ }else{
+  if(changeEl)changeEl.textContent='No verified market quote is available.';
+  if(timeEl)timeEl.textContent='Check the provider feed or refresh again.';
+  setPriceStatus('Quote unavailable','error');
+ }
+}
+async function loadLatestQuote(forceFresh=true){
+ const id=selected,token=++quoteRequestToken,symbol=companyYahooSymbol(id);
+ if(!id||!symbol)return;
+ setPriceStatus('Updating quote…');
+ try{
+  const result=await fetchYahooChart(symbol,{range:'1d',interval:'1m'},forceFresh);
+  if(token!==quoteRequestToken||id!==selected)return;
+  const m=result.meta||{},q=result.indicators?.quote?.[0]||{},timestamps=result.timestamp||[];
+  let lastIndex=-1;
+  for(let i=timestamps.length-1;i>=0;i--){const close=Number(q.close?.[i]);if(Number.isFinite(close)&&close>0){lastIndex=i;break;}}
+  const candleTimestamp=lastIndex>=0?Number(timestamps[lastIndex])||0:0;
+  const metaTimestamp=Number(m.regularMarketTime)||0;
+  const timestamp=Math.max(candleTimestamp,metaTimestamp);
+  let price=Number(m.regularMarketPrice);
+  if(candleTimestamp>metaTimestamp&&lastIndex>=0)price=Number(q.close[lastIndex]);
+  if(!(Number.isFinite(price)&&price>0))throw new Error('The provider returned no usable latest price.');
+  if(!timestamp)throw new Error('The provider did not return a quote timestamp; freshness cannot be verified.');
+  const clock=indiaMarketClock(),quoteDay=quoteDateKey(timestamp);
+  if(clock.isOpen&&quoteDay!==clock.dateKey)throw new Error(`Provider returned ${formatMarketTime(timestamp)}, not a quote from today. Previous-day data is not being shown as live.`);
+  const prevRaw=Number(m.chartPreviousClose??m.previousClose??m.regularMarketPreviousClose);
+  const previousClose=Number.isFinite(prevRaw)&&prevRaw>0?prevRaw:null;
+  const change=previousClose!=null?price-previousClose:null;
+  const c=companies[id];
+  c.liveQuote={price,change,changePct:previousClose?change/previousClose*100:null,previousClose,dayRange:[Number(m.regularMarketDayLow)||null,Number(m.regularMarketDayHigh)||null],yearRange:[Number(m.fiftyTwoWeekLow)||null,Number(m.fiftyTwoWeekHigh)||null],volume:Number(m.regularMarketVolume)||null,time:timestamp,exchange:m.fullExchangeName||m.exchangeName||c.exchange||'NSE'};
+  c.price=price;c.priceDate=`Provider quote · ${formatMarketTime(timestamp)}`;
+  if(c.liveQuote.yearRange.every(Number.isFinite))c.range=c.liveQuote.yearRange;
+  update();renderLiveQuote(c);
+ }catch(err){
+  if(token!==quoteRequestToken||id!==selected)return;
+  update();renderLiveQuote(companies[id]);
+  setPriceStatus('Quote unavailable','error');
+  const timeEl=document.getElementById('liveTimestamp');
+  if(timeEl)timeEl.textContent=err.message+' · The dashboard will retry automatically.';
+ }
 }
 function renderHistoricalPrice(bar,previousBar,requestedDate){
   const change=previousBar?bar.close-previousBar.close:null;
@@ -3205,7 +3249,7 @@ async function initUniversalDashboard(){
  document.querySelector('.crumb').innerHTML='Research / <b>Indian listed equities</b>';
  const initial=addStockRecord({name:'Reliance Industries Limited',shortname:'Reliance Industries',symbol:'RELIANCE',yahooSymbol:'RELIANCE.NS',exchange:'NSE',website:'https://www.ril.com/'});
  // Dated fallback snapshot transcribed from the Screener/CMOTS company page, close data shown for 27 Nov 2026.
- Object.assign(companies[initial],{price:1383,mcap:1871008,pe:22.8,roe:8.91,roce:10.3,range:[1152,1612],dividendYield:0.43,bookValue:698,faceValue:10,dataAsOf:'27 Nov 2026',financialPeriod:'Sep 26 · quarterly reported',financialSource:'Screener.in / CMOTS · consolidated snapshot (27 Nov 2026)',profile:'Reliance Industries Limited is an Indian diversified conglomerate founded by Dhirubhai Ambani. Its businesses include energy, retail, digital services and media.',annuals:[['FY24',899041,162498,79020],['FY25',962820,165598,81309],['FY26',1055780,179065,95754]],quarters:[['Sep 23',231886,40968,19878],['Dec 23',225086,40656,19641],['Mar 24',236533,42516,21243],['Jun 24',231784,38765,17445],['Sep 24',231535,39058,19323],['Dec 24',239986,43789,21930],['Mar 25',261388,43832,22611],['Jun 25',243632,42905,30783],['Sep 25',254623,45885,22092],['Dec 25',264905,46018,22290],['Mar 26',294059,44141,20589],['Jun 26',309468,47517,23196],['Sep 26',330601,56616,29550]],ownership:{Promoters:50.44,FII:16.67,DII:21.62,Government:0.17,Public:11.08},ownerHistory:[['Dec 25',50.00,19.09,20.10,10.64],['Mar 26',50.00,18.67,20.46,10.70],['Jun 26',50.48,17.19,21.10,11.05],['Sep 26',50.44,16.67,21.62,11.08]],qRevenue:330601,qPat:29550,revYoy:29.84,patYoy:33.76,sourcesLoaded:true,screenerSymbol:'RELIANCE',screenerUrl:'https://www.screener.in/company/RELIANCE/consolidated/'});
+ Object.assign(companies[initial],{price:1383,priceDate:'Historical snapshot · 27 Nov 2026 · not live',mcap:1871008,pe:22.8,roe:8.91,roce:10.3,range:[1152,1612],dividendYield:0.43,bookValue:698,faceValue:10,dataAsOf:'27 Nov 2026',financialPeriod:'Sep 26 · quarterly reported',financialSource:'Screener.in / CMOTS · consolidated snapshot (27 Nov 2026)',profile:'Reliance Industries Limited is an Indian diversified conglomerate founded by Dhirubhai Ambani. Its businesses include energy, retail, digital services and media.',annuals:[['FY24',899041,162498,79020],['FY25',962820,165598,81309],['FY26',1055780,179065,95754]],quarters:[['Sep 23',231886,40968,19878],['Dec 23',225086,40656,19641],['Mar 24',236533,42516,21243],['Jun 24',231784,38765,17445],['Sep 24',231535,39058,19323],['Dec 24',239986,43789,21930],['Mar 25',261388,43832,22611],['Jun 25',243632,42905,30783],['Sep 25',254623,45885,22092],['Dec 25',264905,46018,22290],['Mar 26',294059,44141,20589],['Jun 26',309468,47517,23196],['Sep 26',330601,56616,29550]],ownership:{Promoters:50.44,FII:16.67,DII:21.62,Government:0.17,Public:11.08},ownerHistory:[['Dec 25',50.00,19.09,20.10,10.64],['Mar 26',50.00,18.67,20.46,10.70],['Jun 26',50.48,17.19,21.10,11.05],['Sep 26',50.44,16.67,21.62,11.08]],qRevenue:330601,qPat:29550,revYoy:29.84,patYoy:33.76,sourcesLoaded:true,screenerSymbol:'RELIANCE',screenerUrl:'https://www.screener.in/company/RELIANCE/consolidated/'});
  selected=initial;compareSelected=[initial];
  renderRecentCompanies();initCompanySearch();update();syncPriceCompany();initPriceTracker();initResearch();initIpoMonitor();
  directoryPromise=Promise.allSettled([loadNseDirectory(),loadBseDirectory()]).then(()=>{if(selected)loadPeersForSelected(selected,true);});loadCompanyFundamentals(initial);initTechDeliveryControls();
