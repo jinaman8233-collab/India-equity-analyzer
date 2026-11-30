@@ -165,6 +165,18 @@
 .market-tile-converted{font-size:9px;color:#6d7480;margin-top:3px}
 .market-strip-foot{display:block;width:100%;box-sizing:border-box;font-size:9px;color:#68717d;margin-top:10px;line-height:1.5;overflow-wrap:anywhere}
 .market-strip-foot a{font-weight:750;text-decoration:underline;text-underline-offset:2px}
+
+/* Live market widget: values are delivered by TradingView, not hard-coded snapshots. */
+.market-widget-card{width:100%;min-width:0;box-sizing:border-box;padding:8px 10px;background:#fff;border:1px solid #e1e5ea;border-radius:12px;box-shadow:0 2px 8px rgba(16,24,40,.025);overflow:hidden}
+#marketTickerMount{width:100%;min-width:0;min-height:64px;display:block;overflow:hidden}
+#marketTickerMount .tradingview-widget-container__widget{width:100%;min-height:54px}
+.market-widget-placeholder{min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 14px;color:#68717d;font-size:11px;line-height:1.5}
+.market-quick-links{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.market-quick-link{display:inline-flex;align-items:center;justify-content:center;border:1px solid #dfe3e8;background:#fff;border-radius:8px;padding:7px 9px;color:#4b5562;text-decoration:none;font-size:9px;font-weight:750;cursor:pointer}
+.market-quick-link:hover{background:#f5f7f9;border-color:#aeb7c3;color:#20252c}
+.market-strip-actions #marketStripUpdated{max-width:340px;white-space:normal;line-height:1.4}
+@media(max-width:760px){.market-widget-card{padding:5px}.market-quick-links{gap:5px}.market-quick-link{font-size:8px;padding:7px}.market-strip-actions #marketStripUpdated{max-width:none}}
+
 /* Research assistant */
 .assistant-intro{padding:17px 19px}.assistant-heading{display:flex;align-items:center;justify-content:space-between;gap:15px}.assistant-heading h2{font-size:22px;letter-spacing:-.04em;margin:3px 0}.assistant-heading p{font-size:11px;color:var(--muted);margin:0}.assistant-mark{height:44px;width:44px;border-radius:14px;background:#20242c;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:900;letter-spacing:.06em;flex:0 0 auto}.assistant-context{margin-top:12px;padding:8px 10px;background:#f7f8fa;border:1px solid var(--line);border-radius:8px;color:#626b77;font-size:9px}.assistant-layout{grid-template-columns:minmax(0,1.55fr) minmax(270px,.75fr);align-items:start}.assistant-main-card,.assistant-side-card{padding:17px}.assistant-chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 15px}.assistant-chips button{border:1px solid #dce1e7;background:#f8f9fb;border-radius:999px;padding:7px 10px;font-size:9px;font-weight:750;color:#3c444f}.assistant-chips button:hover{border-color:#adb6c2;background:#fff}.assistant-input-label{display:block;font-size:9px;font-weight:850;color:#626b77;margin-bottom:5px}.assistant-main-card textarea{width:100%;border:1px solid #dce1e7;border-radius:10px;padding:11px 12px;resize:vertical;font:12px/1.5 Inter,Segoe UI,Arial,sans-serif;outline:none}.assistant-main-card textarea:focus{border-color:#8994a2;box-shadow:0 0 0 3px rgba(80,95,115,.08)}.assistant-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.assistant-response{border:1px solid var(--line);border-radius:11px;background:#fff;padding:14px;margin-top:15px;min-height:175px}.assistant-response-empty{display:flex;flex-direction:column;gap:5px;color:#747d89;font-size:10px}.assistant-response-empty strong{font-size:12px;color:#303741}.assistant-answer-title{font-size:13px;font-weight:850;margin:0 0 10px}.assistant-answer-section{margin-top:11px}.assistant-answer-section h4{font-size:10px;margin:0 0 5px;color:#343b45}.assistant-answer-section p,.assistant-answer-section li{font-size:10px;line-height:1.6;color:#515a66}.assistant-answer-section p{margin:4px 0}.assistant-answer-section ul{padding-left:17px;margin:5px 0}.assistant-answer-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}.assistant-metric{padding:9px;background:#f7f8fa;border:1px solid #eaedf0;border-radius:8px;min-width:0}.assistant-metric small{display:block;color:#7b8490;font-size:8px}.assistant-metric b{display:block;font-size:12px;margin-top:3px;overflow-wrap:anywhere}.assistant-check-list{display:flex;flex-direction:column;gap:13px;margin-top:15px}.assistant-check-list>div{display:flex;gap:10px;align-items:flex-start}.assistant-check-list>div>b{font-size:9px;color:#9aa2ad;padding:3px 5px;border:1px solid var(--line);border-radius:5px}.assistant-check-list strong{display:block;font-size:10px}.assistant-check-list small{display:block;color:var(--muted);font-size:9px;line-height:1.45;margin-top:3px}.assistant-disclaimer{margin-top:17px;padding:10px;background:#f8f8f7;border:1px solid #e8e7e3;border-radius:8px;color:#68707a;font-size:9px;line-height:1.55}.assistant-source-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.assistant-source-links a{font-size:9px;font-weight:800;color:#47515e;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:1150px){.market-strip-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.assistant-layout{grid-template-columns:1fr}}
@@ -632,21 +644,26 @@ html, body { width:100%; max-width:100%; overflow-x:hidden; }
 <main class="main">
   <div class="topbar">
     <div class="top-left"><button class="mobile-menu" id="mobileMenu">☰</button><div class="crumb">Research / <b>Indian listed equities</b></div></div>
-    <div class="top-right"><div class="snapshot"><i class="status-dot"></i>Online data feeds · delayed / subject to availability</div><span id="refreshStatus" class="refresh-status" aria-live="polite"></span><button class="refresh-btn auto-update-btn" id="autoUpdateToggleBtn" type="button" aria-pressed="true" title="Automatic refresh is ON. Quotes: about every minute during exchange hours; technicals: every 5 minutes during market hours; news: every 15 minutes; filings and NAVs follow their publication cycles.">Auto: ON</button><button class="refresh-btn" id="refreshPageBtn" type="button" title="Refresh data for the page currently open">↻ Refresh page</button><button class="export-btn" id="printBtn">Print / Save PDF</button></div>
+    <div class="top-right"><div class="snapshot"><i class="status-dot"></i>Online data feeds · delayed / subject to availability</div><span id="refreshStatus" class="refresh-status" aria-live="polite"></span><button class="refresh-btn auto-update-btn" id="autoUpdateToggleBtn" type="button" aria-pressed="true" title="Automatic refresh is ON for dashboard modules. The TradingView market ticker refreshes independently; use Reload quotes to recreate it.">Auto: ON</button><button class="refresh-btn" id="refreshPageBtn" type="button" title="Refresh data for the page currently open">↻ Refresh page</button><button class="export-btn" id="printBtn">Print / Save PDF</button></div>
   </div>
-  <section class="market-strip" id="globalMarketStrip" aria-label="Market indices and precious metals">
+    <section class="market-strip" id="globalMarketStrip" aria-label="Market indices and precious metals">
     <div class="market-strip-head">
-      <div><strong>MARKET PULSE</strong><span>NSE/BSE indices · MCX gold and silver futures</span></div>
-      <div class="market-strip-actions"><span id="marketStripUpdated">Connecting to data providers…</span><button type="button" id="refreshMarketsBtn" class="market-refresh">↻ Refresh markets</button></div>
+      <div><strong>MARKET PULSE</strong><span>NIFTY 50 · SENSEX · BANK NIFTY · MCX GOLD · MCX SILVER</span></div>
+      <div class="market-strip-actions"><span id="marketStripUpdated" role="status" aria-live="polite">Loading external market quotes…</span><button type="button" id="refreshMarketsBtn" class="market-refresh">↻ Reload quotes</button></div>
     </div>
-    <div class="market-strip-grid">
-      <article class="market-tile index-market-link" data-market="nifty" role="button" tabindex="0" aria-label="Open NIFTY 50 constituents and daily news"><div class="market-tile-top"><b>NIFTY 50</b><span>INDEX · NSE · CLICK FOR CONSTITUENTS ↗</span></div><div class="market-tile-value" id="marketNiftyValue">25,607.20</div><div class="market-tile-change negative" id="marketNiftyChange">▼ -277.30 (-1.07%)</div><div class="market-tile-meta" id="marketNiftyMeta">Last verified close · 27 Nov 2026</div></article>
-      <article class="market-tile index-market-link" data-market="sensex" role="button" tabindex="0" aria-label="Open SENSEX 30 constituents and daily news"><div class="market-tile-top"><b>SENSEX</b><span>INDEX · BSE · CLICK FOR CONSTITUENTS ↗</span></div><div class="market-tile-value" id="marketSensexValue">83,339.26</div><div class="market-tile-change negative" id="marketSensexChange">▼ -989.33 (-1.17%)</div><div class="market-tile-meta" id="marketSensexMeta">Last verified close · 27 Nov 2026</div></article>
-      <article class="market-tile index-market-link" data-market="bank" role="button" tabindex="0" aria-label="Open BANK NIFTY constituents and daily news"><div class="market-tile-top"><b>BANK NIFTY</b><span>INDEX · NSE · CLICK FOR CONSTITUENTS ↗</span></div><div class="market-tile-value" id="marketBankValue">63,040.90</div><div class="market-tile-change negative" id="marketBankChange">▼ -494.40 (-0.78%)</div><div class="market-tile-meta" id="marketBankMeta">Last verified close · 27 Nov 2026</div></article>
-      <article class="market-tile" data-market="gold"><div class="market-tile-top"><b>GOLD</b><span>MCX FUTURES</span></div><div class="market-tile-value" id="marketGoldValue">₹1,25,350</div><div class="market-tile-change positive" id="marketGoldChange">▲ +152 (+0.12%)</div><div class="market-tile-meta" id="marketGoldMeta">₹ / 10 grams · 04 Dec 2026 contract · 27 Nov close</div></article>
-      <article class="market-tile" data-market="silver"><div class="market-tile-top"><b>SILVER</b><span>MCX FUTURES</span></div><div class="market-tile-value" id="marketSilverValue">₹1,52,843</div><div class="market-tile-change positive" id="marketSilverChange">▲ +7,000 (+4.80%)</div><div class="market-tile-meta" id="marketSilverMeta">₹ / kg · 04 Dec 2026 contract · 27 Nov close</div></article>
+    <div class="market-widget-card">
+      <div id="marketTickerMount" class="tradingview-widget-container" aria-label="Live market quote ticker">
+        <div class="tradingview-widget-container__widget"></div>
+        <div class="market-widget-placeholder">Connecting to the TradingView market feed. The provider's quote timestamp and any delay will be shown in the ticker.</div>
+      </div>
     </div>
-    <div class="market-strip-foot">Index values are NSE/BSE closing levels. Gold and silver are <b>MCX near-month futures</b> (₹/10g and ₹/kg), not COMEX USD/oz, retail jewellery rates or spot prices. Market feed is indicative/delayed and may not expose an exchange timestamp. Auto refresh checks quotes about once per minute during normal browser use; it does not make third-party feeds exchange-real-time. On weekends or feed failure, the cards retain the last verified close snapshot dated 27 Nov 2026. Sources: <a href="https://www.moneycontrol.com/markets/indian-indices/" target="_blank" rel="noopener">Moneycontrol Indian market feed</a> · <a href="https://www.mcxindia.com/market-data/market-watch" target="_blank" rel="noopener">MCX Market Watch</a> · <a href="https://www.nseindia.com/market-data/live-equity-market" target="_blank" rel="noopener">NSE</a> · <a href="https://www.bseindia.com/markets/MarketInfo/MarketInfo.aspx" target="_blank" rel="noopener">BSE</a></div>
+    <div class="market-quick-links" aria-label="Index research shortcuts">
+      <button type="button" class="market-quick-link index-market-link" data-market="nifty">NIFTY 50 constituents &amp; news ↗</button>
+      <button type="button" class="market-quick-link index-market-link" data-market="sensex">SENSEX 30 constituents &amp; news ↗</button>
+      <button type="button" class="market-quick-link index-market-link" data-market="bank">BANK NIFTY constituents &amp; news ↗</button>
+      <a class="market-quick-link" href="https://www.tradingview.com/markets/" target="_blank" rel="noopener">Open TradingView markets ↗</a>
+    </div>
+    <div class="market-strip-foot">Quotes are embedded from TradingView and refresh according to the provider's feed. The dashboard no longer fills these instruments with old fixed closing prices when a live feed fails. Exchange data may be delayed, restricted or unavailable, so check the timestamp and exchange-status label shown by TradingView before trading. <b>MCX GOLD1! and SILVER1!</b> are continuous front-month futures references (not retail jewellery rates or spot bullion). Sources: <a href="https://in.tradingview.com/symbols/NSE-NIFTY/" target="_blank" rel="noopener">NIFTY 50</a> · <a href="https://in.tradingview.com/symbols/BSE-SENSEX/" target="_blank" rel="noopener">SENSEX</a> · <a href="https://in.tradingview.com/symbols/NSE-BANKNIFTY/" target="_blank" rel="noopener">BANK NIFTY</a> · <a href="https://www.tradingview.com/symbols/MCX-GOLD1%21/" target="_blank" rel="noopener">MCX GOLD</a> · <a href="https://www.tradingview.com/symbols/MCX-SILVER1%21/" target="_blank" rel="noopener">MCX SILVER</a>.</div>
   </section>
   <div class="content">
     <div class="header">
@@ -2620,7 +2637,7 @@ let dashboardFundamentalRefreshBusy=false;
 function setDashboardAutoRefreshEnabled(enabled){
  dashboardAutoRefreshEnabled=!!enabled;
  const button=document.getElementById('autoUpdateToggleBtn');
- if(button){button.textContent=dashboardAutoRefreshEnabled?'Auto: ON':'Auto: OFF';button.setAttribute('aria-pressed',dashboardAutoRefreshEnabled?'true':'false');button.title=dashboardAutoRefreshEnabled?'Automatic refresh is ON. Quotes: about every minute during exchange hours; technicals: every 5 minutes during market hours; news: every 15 minutes; financial statements / shareholding: every 6 hours when their page is open; mutual-fund NAVs: checked every 6 hours and published daily. IPO calendar and simulated F&O values are not live feeds.':'Automatic refresh is OFF. Click to turn it on. Manual Refresh page and Refresh markets buttons will still work.';}
+ if(button){button.textContent=dashboardAutoRefreshEnabled?'Auto: ON':'Auto: OFF';button.setAttribute('aria-pressed',dashboardAutoRefreshEnabled?'true':'false');button.title=dashboardAutoRefreshEnabled?'Automatic refresh is ON. Quotes: about every minute during exchange hours; technicals: every 5 minutes during market hours; news: every 15 minutes; financial statements / shareholding: every 6 hours when their page is open; mutual-fund NAVs: checked every 6 hours and published daily. IPO calendar and simulated F&O values are not live feeds.':'Automatic refresh is OFF for dashboard modules. The embedded TradingView ticker manages its own feed; Reload quotes remains available.';}
  try{localStorage.setItem('equitypulse-auto-refresh',dashboardAutoRefreshEnabled?'on':'off');}catch(_){/* Browser storage can be disabled; the in-page setting still works. */}
 }
 async function runDashboardAutoRefresh(force=false){
@@ -2724,102 +2741,53 @@ async function refreshCurrentPageData(){
 document.getElementById("refreshPageBtn")?.addEventListener("click",refreshCurrentPageData);
 
 
-// --- India market pulse: NSE/BSE indices + MCX bullion ---
-// Primary quote source: Moneycontrol market radar JSONP. A dated, source-checked
-// snapshot is kept visible if the browser feed is blocked or fails. The free
-// browser feed does not expose an authoritative exchange timestamp.
-const GLOBAL_MARKET_INSTRUMENTS=[
- {id:'nifty',label:'NIFTY 50',type:'index',key:'NIFTY 50',unit:'index points',sourceUrl:'https://www.moneycontrol.com/indian-indices/nifty-50-9.html'},
- {id:'sensex',label:'SENSEX',type:'index',key:'SENSEX',unit:'index points',sourceUrl:'https://www.moneycontrol.com/indian-indices/sensex.html'},
- {id:'bank',label:'BANK NIFTY',type:'index',key:'NIFTY BANK',unit:'index points',sourceUrl:'https://www.moneycontrol.com/indian-indices/nifty-bank-23.html'},
- {id:'gold',label:'GOLD',type:'commodity',key:'GOLD',unit:'₹ / 10 grams',sourceUrl:'https://www.mcxindia.com/market-data/market-watch'},
- {id:'silver',label:'SILVER',type:'commodity',key:'SILVER',unit:'₹ / kg',sourceUrl:'https://www.mcxindia.com/market-data/market-watch'}
+// --- TradingView-powered market pulse ---
+// Replaces the Moneycontrol snapshot endpoint that could keep returning the
+// previous session close during a new trading session. TradingView owns quote polling
+// and displays its own delay / exchange-status labels.
+const GLOBAL_MARKET_TICKERS=[
+ {symbol:'NSE:NIFTY',title:'NIFTY 50'},
+ {symbol:'BSE:SENSEX',title:'SENSEX'},
+ {symbol:'NSE:BANKNIFTY',title:'BANK NIFTY'},
+ {symbol:'MCX:GOLD1!',title:'MCX GOLD'},
+ {symbol:'MCX:SILVER1!',title:'MCX SILVER'}
 ];
-const MARKET_VERIFIED_FALLBACK={
- nifty:{price:25607.20,previous:25884.50,change:-277.30,changePct:-1.07,asOf:'27 Nov 2026',source:'NSE/BSE closing data',fallback:true},
- sensex:{price:83339.26,previous:84328.59,change:-989.33,changePct:-1.17,asOf:'27 Nov 2026',source:'NSE/BSE closing data',fallback:true},
- bank:{price:63040.90,previous:63535.30,change:-494.40,changePct:-0.78,asOf:'27 Nov 2026',source:'NSE closing data',fallback:true},
- gold:{price:125350,previous:125198,change:152,changePct:0.12,asOf:'27 Nov 2026',expiry:'04DEC2026',source:'MCX market watch',fallback:true},
- silver:{price:152843,previous:145843,change:7000,changePct:4.80,asOf:'27 Nov 2026',expiry:'04DEC2026',source:'MCX market watch',fallback:true}
-};
-let globalMarketLoading=false,globalMarketLastUpdated=0,globalMarketTimer=null;
-let globalMarketQuotes={...MARKET_VERIFIED_FALLBACK};
-function marketNumber(n,d=2){return Number(n).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});}
-function marketTimestampLabel(seconds){if(!seconds)return 'Timestamp not supplied';return new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(seconds*1000))+' IST';}
-function marketRawNumber(value){if(value==null)return null;const n=Number(String(value).replace(/,/g,'').replace(/%/g,'').trim());return Number.isFinite(n)?n:null;}
-function istClockParts(){const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kolkata',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const get=t=>parts.find(p=>p.type===t)?.value||'';return {weekday:get('weekday'),hour:Number(get('hour')),minute:Number(get('minute'))};}
-function isNseCashSession(){const p=istClockParts(),day=['Mon','Tue','Wed','Thu','Fri'].includes(p.weekday),m=p.hour*60+p.minute;return day&&m>=555&&m<=930;}
-function marketTileIds(id){return {value:`market${id[0].toUpperCase()+id.slice(1)}Value`,change:`market${id[0].toUpperCase()+id.slice(1)}Change`,meta:`market${id[0].toUpperCase()+id.slice(1)}Meta`};}
-function renderMarketQuote(instrument,quote){
- const ids=marketTileIds(instrument.id),valueEl=document.getElementById(ids.value),changeEl=document.getElementById(ids.change),metaEl=document.getElementById(ids.meta);if(!valueEl||!changeEl||!metaEl)return;
- if(!quote||!Number.isFinite(quote.price)){valueEl.textContent='—';changeEl.textContent='Quote unavailable';changeEl.className='market-tile-change';metaEl.textContent=quote?.error||'No valid market quote returned';return;}
- valueEl.textContent=instrument.type==='index'?marketNumber(quote.price,2):'₹'+marketNumber(quote.price,2);
- const change=Number.isFinite(quote.change)?quote.change:0,pct=Number.isFinite(quote.changePct)?quote.changePct:0,sign=change>0?'+':'';
- changeEl.textContent=`${change>0?'▲':change<0?'▼':'•'} ${sign}${marketNumber(change,2)} (${pct>0?'+':''}${marketNumber(pct,2)}%)`;
- changeEl.className='market-tile-change '+(change>0?'positive':change<0?'negative':'');
- if(quote.fallback){metaEl.textContent=`${quote.asOf} close · ${instrument.unit}${quote.expiry?' · '+quote.expiry:''} · ${quote.source||'public market data'}`;}
- else{
-  const session=instrument.type==='index'?(isNseCashSession()?'NSE provider quote · delayed':'Latest NSE/BSE provider value · market may be closed'):(isMcxSession()?'MCX near-month futures · provider quote · delayed':'Latest MCX near-month futures value · market may be closed');
-  metaEl.textContent=`${session} · ${instrument.unit}${quote.expiry?' · '+quote.expiry:''} · checked ${new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'})} IST; source does not provide quote time`;
- }
+let marketWidgetReloading=false;
+function marketClockLabel(){return new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date())+' IST';}
+function renderMarketWidgetFallback(message){
+ const mount=document.getElementById('marketTickerMount');
+ if(mount)mount.innerHTML=`<div class="market-widget-placeholder">${escHTML(message)}<br><a href="https://www.tradingview.com/markets/" target="_blank" rel="noopener">Open TradingView markets ↗</a></div>`;
 }
-function fetchMoneycontrolMarketFeed(timeoutMs=10000){
- return new Promise((resolve,reject)=>{
-  const cb='__eqPulseMarket_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),script=document.createElement('script');let settled=false;
-  const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);delete window[cb];script.remove();fn(value);};
-  const timer=setTimeout(()=>finish(reject,new Error('Moneycontrol market feed timed out')),timeoutMs);
-  window[cb]=data=>{if(!data||(!Array.isArray(data.s1)&&!Array.isArray(data.s4)))return finish(reject,new Error('Market feed returned an unexpected response'));finish(resolve,data);};
-  script.onerror=()=>finish(reject,new Error('Moneycontrol market feed could not be reached'));
-  script.async=true;script.src=`https://appfeeds.moneycontrol.com/mcradar/processing_aws.php?callback=${encodeURIComponent(cb)}&q_a=d&_=${Date.now()}`;
-  document.head.appendChild(script);
- });
-}
-function findMarketRow(rows,key){const target=String(key).toUpperCase().replace(/\s+/g,' ').trim();return (rows||[]).find(row=>String(row.nm||'').toUpperCase().replace(/\s+/g,' ').trim()===target)||null;}
-function parseMoneycontrolQuote(row,instrument){
- if(!row)return null;const price=marketRawNumber(row.pr),change=marketRawNumber(row.chg),providerPct=marketRawNumber(row.pchg);
- if(!(price>0)||change==null)return null;
- const previous=price-change;
- // Recalculate the daily percentage from LTP and absolute change. This avoids
- // inconsistent provider percent fields; MCX's 27-Nov Silver close is a good
- // example where rounded/source percentages can differ.
- const changePct=previous>0?(change/previous*100):(providerPct??0);
- return {price,change,changePct,previous,expiry:row.expiry||'',source:'Moneycontrol market radar',fallback:false,feedTimestamp:row.ut||row.time||row.timestamp||null};
-}
-function isMcxSession(){const p=istClockParts(),day=['Mon','Tue','Wed','Thu','Fri'].includes(p.weekday),m=p.hour*60+p.minute;return day&&m>=540&&m<=1410;}
-function marketSessionSummary(){const p=istClockParts();if(['Sat','Sun'].includes(p.weekday))return 'NSE/BSE and MCX closed for weekend';const m=p.hour*60+p.minute;const cash=m>=555&&m<=930,mcx=isMcxSession();if(cash&&mcx)return 'NSE/BSE and MCX session windows';if(cash)return 'NSE/BSE session window';if(mcx)return 'NSE/BSE closed · MCX session window';return 'Regular NSE/BSE and MCX hours ended (check exchange holidays)';}
-async function refreshGlobalMarketStrip(force=false){
- if(globalMarketLoading)return;if(!force&&Date.now()-globalMarketLastUpdated<45000)return;globalMarketLoading=true;const button=document.getElementById('refreshMarketsBtn');if(button){button.disabled=true;button.textContent='↻ Updating…';}
- const stamp=document.getElementById('marketStripUpdated');if(stamp)stamp.textContent='Fetching Indian market quotes…';
- try{
-  const feed=await fetchMoneycontrolMarketFeed();
-  const feedRows={
-   nifty:findMarketRow(feed.s1,'NIFTY 50'),
-   sensex:findMarketRow(feed.s1,'SENSEX'),
-   bank:findMarketRow(feed.s1,'NIFTY BANK'),
-   gold:findMarketRow(feed.s4,'GOLD'),
-   silver:findMarketRow(feed.s4,'SILVER')
-  };
-  let received=0;
-  for(const instrument of GLOBAL_MARKET_INSTRUMENTS){const parsed=parseMoneycontrolQuote(feedRows[instrument.id],instrument);if(parsed){globalMarketQuotes[instrument.id]=parsed;received++;}}
-  if(!received)throw new Error('Feed did not contain any of the five requested instruments');
-  GLOBAL_MARKET_INSTRUMENTS.forEach(ins=>renderMarketQuote(ins,globalMarketQuotes[ins.id]));
-  globalMarketLastUpdated=Date.now();
-  if(stamp)stamp.textContent=`${received}/5 quotes received · checked ${new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit'})} IST · ${marketSessionSummary()}`;
- }catch(e){
-  GLOBAL_MARKET_INSTRUMENTS.forEach(ins=>{if(!globalMarketQuotes[ins.id])globalMarketQuotes[ins.id]=MARKET_VERIFIED_FALLBACK[ins.id];renderMarketQuote(ins,globalMarketQuotes[ins.id]);});
-  globalMarketLastUpdated=Date.now();
-  if(stamp)stamp.textContent=`Live feed unavailable · showing dated verified close where available · ${marketSessionSummary()}`;
- }
- finally{globalMarketLoading=false;if(button){button.disabled=false;button.textContent='↻ Refresh markets';}}
+function loadTradingViewMarketTape(){
+ if(marketWidgetReloading)return;
+ const mount=document.getElementById('marketTickerMount'),stamp=document.getElementById('marketStripUpdated'),button=document.getElementById('refreshMarketsBtn');
+ if(!mount)return;
+ marketWidgetReloading=true;
+ if(button){button.disabled=true;button.textContent='↻ Loading…';}
+ if(stamp)stamp.textContent='Connecting to TradingView market quotes…';
+ mount.innerHTML='<div class="tradingview-widget-container__widget"></div><div class="market-widget-placeholder">Loading NIFTY 50, SENSEX, BANK NIFTY, MCX GOLD and MCX SILVER…</div>';
+ const config={
+  symbols:GLOBAL_MARKET_TICKERS.map(x=>({proName:x.symbol,title:x.title})),
+  showSymbolLogo:false,
+  colorTheme:'light',
+  isTransparent:false,
+  displayMode:'regular',
+  locale:'en'
+ };
+ const script=document.createElement('script');
+ script.type='text/javascript';script.async=true;
+ script.src='https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
+ script.textContent=JSON.stringify(config);
+ script.onload=()=>{if(stamp)stamp.textContent=`TradingView widget loaded · reloaded ${marketClockLabel()} · use quote timestamp shown inside ticker`;};
+ script.onerror=()=>{renderMarketWidgetFallback('The TradingView market widget could not be loaded in this browser. The dashboard is not showing old cached prices as live quotes.');if(stamp)stamp.textContent='Market widget unavailable · source links remain available';};
+ mount.appendChild(script);
+ if(button){button.disabled=false;button.textContent='↻ Reload quotes';}
+ marketWidgetReloading=false;
 }
 function initGlobalMarketStrip(){
- GLOBAL_MARKET_INSTRUMENTS.forEach(ins=>renderMarketQuote(ins,globalMarketQuotes[ins.id]));
- document.getElementById('refreshMarketsBtn')?.addEventListener('click',()=>refreshGlobalMarketStrip(true));
- const stamp=document.getElementById('marketStripUpdated');if(stamp)stamp.textContent='Verified close snapshot · 27 Nov 2026 · checking provider feed…';
- refreshGlobalMarketStrip(true);
- if(globalMarketTimer)clearInterval(globalMarketTimer);
- globalMarketTimer=setInterval(()=>{if(dashboardAutoRefreshEnabled&&document.visibilityState==='visible')refreshGlobalMarketStrip(false);},60000);
- document.addEventListener('visibilitychange',()=>{if(dashboardAutoRefreshEnabled&&document.visibilityState==='visible'&&Date.now()-globalMarketLastUpdated>45000)refreshGlobalMarketStrip(false);});
+ const button=document.getElementById('refreshMarketsBtn');
+ button?.addEventListener('click',loadTradingViewMarketTape);
+ loadTradingViewMarketTape();
 }
 
 // --- Local, explainable company research copilot ---
@@ -2834,10 +2802,8 @@ function assistantMetrics(items){return `<div class="assistant-answer-metrics">$
 function runAssistantAnalysis(query,companyId=selected){
  const q=String(query||'overview').toLowerCase();
  if(/\b(nifty|sensex|bank\s*nifty|gold|silver|market pulse|market indices|stock market today|indices)\b/.test(q)){
-  const defs=[['NIFTY 50','nifty'],['SENSEX','sensex'],['BANK NIFTY','bank'],['MCX GOLD','gold'],['MCX SILVER','silver']];
-  const rows=defs.map(([label,key])=>{const v=globalMarketQuotes?.[key];return `<tr><td><b>${assistantEsc(label)}</b></td><td>${v?.price!=null?(key==='nifty'||key==='sensex'||key==='bank'?'':'₹')+assistantVal(v.price,2):'Not available'}</td><td>${v?.change!=null?assistantVal(v.change,2):'Not available'}</td><td>${v?.changePct!=null?assistantVal(v.changePct,2)+'%':'Not available'}</td><td>${assistantEsc(v?.asOf||'Provider timestamp unavailable')}</td></tr>`;}).join('');
-  return `<h3 class="assistant-answer-title">Market pulse</h3>${assistantSection('Latest loaded market data',`<table class="data-table"><thead><tr><th>Instrument</th><th>Level / price</th><th>Change</th><th>Change %</th><th>As of</th></tr></thead><tbody>${rows}</tbody></table>`)}${assistantSection('How to read this','<p>Index values are in points. Gold and silver are the MCX futures references used by this dashboard (₹ per 10 grams and ₹ per kg respectively). Fallback values are dated closing snapshots, not live quotes.</p>')}`;
- }
+  return `<h3 class="assistant-answer-title">Market pulse</h3>${assistantSection('Live market widget','<p>The NIFTY 50, SENSEX, BANK NIFTY, MCX GOLD and MCX SILVER quotes are displayed in the TradingView ticker at the top of this dashboard. The assistant cannot read exact prices inside that cross-origin widget, so it will not repeat a possibly stale quote. Check the time / delay shown by the provider.</p>')}${assistantSection('Open instrument sources','<div class="assistant-source-links"><a href="https://in.tradingview.com/symbols/NSE-NIFTY/" target="_blank" rel="noopener">NIFTY 50 ↗</a><a href="https://in.tradingview.com/symbols/BSE-SENSEX/" target="_blank" rel="noopener">SENSEX ↗</a><a href="https://in.tradingview.com/symbols/NSE-BANKNIFTY/" target="_blank" rel="noopener">BANK NIFTY ↗</a><a href="https://www.tradingview.com/symbols/MCX-GOLD1%21/" target="_blank" rel="noopener">MCX GOLD ↗</a><a href="https://www.tradingview.com/symbols/MCX-SILVER1%21/" target="_blank" rel="noopener">MCX SILVER ↗</a></div>')}`;
+}
  if(/\b(mutual fund|mutual funds|sip|nav|elss|debt fund|equity fund|hybrid fund)\b/.test(q)){
   return `<h3 class="assistant-answer-title">Mutual fund research help</h3>${assistantSection('What to compare','<p>Use the Mutual Funds page to search schemes and compare available NAV history, returns, expense ratio, category, benchmark and risk metrics.</p><ul><li>Equity: large-cap, mid-cap, small-cap, flexi-cap, multi-cap, ELSS, value and sectoral funds.</li><li>Debt: liquid, overnight, money-market, corporate-bond and gilt funds.</li><li>Hybrid: aggressive, conservative, balanced, arbitrage and multi-asset funds.</li><li>Index funds, ETFs and fund-of-funds where reported.</li></ul><p>Past performance is not guaranteed. Compare rolling returns, drawdowns, costs, concentration and benchmark consistency.</p>')}<p><button type="button" class="tiny-tag" data-goto="mutualfunds">Open Mutual Fund Explorer ↗</button></p>`;
  }
