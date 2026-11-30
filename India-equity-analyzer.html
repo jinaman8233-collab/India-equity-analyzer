@@ -2055,7 +2055,7 @@ function update(){
  document.getElementById('tickerText').textContent=`${c.exchange||'NSE'}: ${c.symbol} · ${c.isin?`ISIN ${c.isin}`:'Indian listed equity'}`;
  const pill=document.getElementById('listingPill');pill.textContent=`${c.exchange||'NSE'} LISTED`;pill.className='pill listed';
  document.getElementById('periodPill').textContent=c.financialPeriod||'Loading company data…';
- const sessionClock=indiaMarketClock();const quoteFresh=c.liveQuote&&c.liveQuote.time&&(!sessionClock.isOpen||quoteDateKey(c.liveQuote.time)===sessionClock.dateKey);const price=quoteFresh?c.liveQuote.price:(sessionClock.isOpen?null:(c.liveQuote?.price??c.price));const priceAsOf=quoteFresh?`Provider quote · ${formatMarketTime(c.liveQuote.time)}`:sessionClock.isOpen?`Today’s quote unavailable · last snapshot ${c.dataAsOf||'date not confirmed'}`:(c.liveQuote?.time?`Last provider quote · ${formatMarketTime(c.liveQuote.time)}`:`Snapshot · ${c.dataAsOf||'date not confirmed'} · not live`);const mcap=c.mcap;const qRev=c.qRevenue,qPat=c.qPat;
+ const sessionClock=indiaMarketClock();const quoteToday=!!(c.liveQuote?.time&&quoteDateKey(c.liveQuote.time)===sessionClock.dateKey);const price=quoteToday?c.liveQuote.price:(sessionClock.isOpen?null:(c.liveQuote?.price??c.price));const priceAsOf=quoteToday?`Provider quote · ${formatMarketTime(c.liveQuote.time)}`:sessionClock.isOpen?`Today’s live quote unavailable · last snapshot ${c.dataAsOf||'date not confirmed'}`:(c.liveQuote?.time?`Last provider quote · ${formatMarketTime(c.liveQuote.time)} · not live`:`Historical snapshot · ${c.dataAsOf||'date not confirmed'} · not live`);const mcap=c.mcap;const qRev=c.qRevenue,qPat=c.qPat;
  const yoyFoot=v=>v==null?'Not available':`${v>=0?'+':''}${Number(v).toFixed(1)}% YoY`;
  document.getElementById('kpiGrid').innerHTML=[
   kpi('Share price',price==null?'Live quote unavailable':'₹'+fmt(price,2),priceAsOf),
@@ -2381,7 +2381,7 @@ function quoteDateKey(seconds){
 function renderLiveQuote(c){
  const q=c.liveQuote,clock=indiaMarketClock();
  const isToday=!!(q?.time&&quoteDateKey(q.time)===clock.dateKey);
- const quoteUsable=!!q&&(!clock.isOpen||isToday);
+ const quoteUsable=!!q&&isToday;
  const displayPrice=quoteUsable?q.price:(clock.isOpen?null:(q?.price??c.price));
  const priceEl=document.getElementById('livePrice');
  if(priceEl)priceEl.textContent=displayPrice!=null?`₹${fmt(displayPrice,2)}`:'—';
