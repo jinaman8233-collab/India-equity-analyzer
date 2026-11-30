@@ -2113,12 +2113,16 @@ function update(){
 function operatingHTML(c){let items=[];if(c.operatingLabel&&c.operatingValue!=null)items.push([c.operatingLabel,fmt(c.operatingValue,2)+' Cr']);(c.operatingExtra||[]).forEach(x=>items.push(x));return items.slice(0,8).map(x=>`<div class="market-item"><label>${escHTML(x[0])}</label><b>${escHTML(x[1])}</b></div>`).join('')||'<div class="empty-state">No additional ratios were returned by the source.</div>'}
 function marketHTML(c){
  if(c.status!=='listed')return '<div class="empty-state"><strong>Listed equity price not available</strong>Confirm the company’s active listing status and ticker on its exchange.</div>';
- const q=c.liveQuote,yearRange=q?.yearRange?.every(Number.isFinite)?q.yearRange:(c.range||null);
- const price=q?.price??c.price;const priceLabel=q?'Latest provider price':'Waiting for provider quote';
- const priceFoot=q?`Provider timestamp: ${formatMarketTime(q.time)} · quote may be delayed.`:'No price has been cached yet. Connect to the internet and refresh the quote.';
- const dayRange=q?.dayRange?.every(Number.isFinite)?`<div class="metric-note">Latest session range: ₹${fmt(q.dayRange[0],2)} – ₹${fmt(q.dayRange[1],2)} · Volume: ${fmt(q.volume,0)}</div>`:'';
+ const q=c.liveQuote,clock=indiaMarketClock();
+ const quoteToday=!!(q?.time&&quoteDateKey(q.time)===clock.dateKey);
+ const quoteUsable=!!q&&quoteToday;
+ const price=quoteUsable?q.price:(clock.isOpen?null:(q?.price??c.price));
+ const priceLabel=quoteUsable?'Today’s provider quote':clock.isOpen?'Today’s quote unavailable':'Last available close / historical snapshot';
+ const priceFoot=quoteUsable?`Provider timestamp: ${formatMarketTime(q.time)} · may be delayed.`:clock.isOpen?`No quote timestamped today. Previous-session price is hidden; last snapshot: ${c.dataAsOf||'date not confirmed'}.`:q?.time?`Last provider quote: ${formatMarketTime(q.time)} · market is not currently trading.`:`Historical snapshot: ${c.dataAsOf||'date not confirmed'} · not a live quote.`;
+ const yearRange=q?.yearRange?.every(Number.isFinite)?q.yearRange:(c.range||null);
+ const dayRange=quoteUsable&&q?.dayRange?.every(Number.isFinite)?`<div class="metric-note">Latest session range: ₹${fmt(q.dayRange[0],2)} – ₹${fmt(q.dayRange[1],2)} · Volume: ${fmt(q.volume,0)}</div>`:'';
  const marker=yearRange&&price!=null&&yearRange[1]>yearRange[0]?Math.max(0,Math.min(100,(price-yearRange[0])/(yearRange[1]-yearRange[0])*100)):null;
- return `<div class="market-strip"><div class="market-item"><label>${priceLabel}</label><b>${price==null?'Not reported':'₹'+fmt(price,2)}</b></div><div class="market-item"><label>Market cap</label><b>${shortMcap(c.mcap)}</b></div><div class="market-item"><label>Stock P/E</label><b>${c.pe==null?'Not reported':fmt(c.pe,1)+'x'}</b></div></div><div class="range"><div class="range-label"><span>52-week range</span><span>${yearRange?`₹${fmt(yearRange[0],2)} — ₹${fmt(yearRange[1],2)}`:'Not returned by provider'}</span></div>${marker!=null?`<div class="range-track"><span class="range-marker" style="left:${marker}%"></span></div>`:'<div class="metric-note">52-week range is not available for this security.</div>'}</div>${dayRange}<div class="metric-note">${priceFoot} Valuation fields are populated only when supplied by the data provider.</div>`;
+ return `<div class="market-strip"><div class="market-item"><label>${priceLabel}</label><b>${price==null?'Live quote unavailable':'₹'+fmt(price,2)}</b></div><div class="market-item"><label>Market cap</label><b>${shortMcap(c.mcap)}</b></div><div class="market-item"><label>Stock P/E</label><b>${c.pe==null?'Not reported':fmt(c.pe,1)+'x'}</b></div></div><div class="range"><div class="range-label"><span>52-week range</span><span>${yearRange?`₹${fmt(yearRange[0],2)} — ₹${fmt(yearRange[1],2)}`:'Not returned by provider'}</span></div>${marker!=null?`<div class="range-track"><span class="range-marker" style="left:${marker}%"></span></div>`:'<div class="metric-note">52-week range is not available for this security.</div>'}</div>${dayRange}<div class="metric-note">${priceFoot} Valuation fields are populated only when supplied by the data provider.</div>`;
 }
 function financialPeriodLabel(value,annual){
  const raw=String(value??'').trim();
