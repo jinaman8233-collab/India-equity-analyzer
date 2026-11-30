@@ -2825,8 +2825,8 @@ async function refreshGlobalMarketStrip(force=false){
  grid.innerHTML=GLOBAL_MARKET_INSTRUMENTS.map(item=>'<div class="market-tile"><div class="market-tile-top"><b>'+escHTML(item.label)+'</b><span>'+escHTML(item.exchange)+'</span></div><div class="market-tile-value">Updating…</div><div class="market-tile-meta">Requesting latest available data</div></div>').join('');
  try{
   const requests=await Promise.allSettled([
-   ...GLOBAL_MARKET_INSTRUMENTS.map(item=>fetchYahooChart(item.symbol,{range:'5d',interval:'1m'})),
-   fetchYahooChart('INR=X',{range:'5d',interval:'1m'})
+   ...GLOBAL_MARKET_INSTRUMENTS.map(item=>fetchYahooChart(item.symbol,{range:'1d',interval:'1m'})),
+   fetchYahooChart('INR=X',{range:'1d',interval:'1m'})
   ]);
   const quotes={};
   GLOBAL_MARKET_INSTRUMENTS.forEach((item,i)=>{
