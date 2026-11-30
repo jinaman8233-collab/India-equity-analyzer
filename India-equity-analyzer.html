@@ -1399,12 +1399,161 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
  .card{box-shadow:none;break-inside:avoid}
 }
 
+
+/* Editorial refinement: calmer, more deliberate financial workspace */
+:root{
+ --ink:#202c29!important;
+ --muted:#6d7973!important;
+ --paper:#f6f7f4!important;
+ --white:#ffffff!important;
+ --line:#e1e6e1!important;
+ --green:#14764f!important;
+ --red:#c4514c!important;
+ --amber:#9c7130!important;
+ --blue:#4d708c!important;
+ --radius:7px!important;
+ --shadow:none!important;
+}
+html,body{background:#f6f7f4!important;color:#202c29!important}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important;font-size:13px!important;line-height:1.55!important;font-weight:400!important}
+button,input,select,textarea{font-family:inherit!important}
+.app{background:#f6f7f4!important}
+.sidebar{background:#fff!important;border-right:1px solid #e4e8e3!important}
+.brand{padding:4px 8px 15px!important;border-bottom:1px solid #e8ece7!important}
+.brand-mark{background:#eaf1ec!important;color:#32664d!important;border-radius:5px!important;font-weight:700!important}
+.brand strong{font-size:10px!important;letter-spacing:.02em!important;font-weight:750!important}
+.brand small,.side-label,.eyebrow{letter-spacing:.055em!important;font-weight:600!important;color:#78857e!important}
+.side-label{font-size:9px!important}
+.company-item{border-radius:5px!important}
+.company-item.active{background:#eef4ef!important;box-shadow:inset 2px 0 #377b57!important;color:#234a35!important}
+.company-item:hover{background:#f5f8f5!important}
+.topbar{background:#fff!important;border-bottom:1px solid #e3e8e3!important;box-shadow:none!important}
+.crumb{font-size:11px!important;color:#77827c!important}
+.crumb b{font-weight:650!important;color:#27342f!important}
+.snapshot{background:#f8faf8!important;border:1px solid #e5ebe5!important;border-radius:5px!important;color:#66736c!important;box-shadow:none!important}
+.refresh-btn,.export-btn,.market-tool-btn{border-radius:5px!important;box-shadow:none!important;font-weight:650!important}
+.refresh-btn{background:#fff!important;color:#45534b!important;border-color:#dfe6df!important}
+.auto-update-btn{background:#f0f5f0!important;color:#386448!important;border-color:#d7e5d9!important}
+.export-btn{background:#26332d!important;border-color:#26332d!important}
+.market-strip{background:#fff!important;border-bottom:1px solid #e4e9e4!important;padding-top:10px!important;padding-bottom:9px!important}
+.market-strip-title strong{font-size:9px!important;letter-spacing:.08em!important;color:#46544b!important}
+.market-strip-caption{font-size:10px!important;color:#87918b!important}
+.market-live-dot{box-shadow:none!important}
+.market-tool-btn{padding:5px 9px!important}
+.market-ticker-viewport{mask-image:linear-gradient(90deg,transparent,#000 1%,#000 99%,transparent)!important}
+.market-strip-grid.market-ticker-track{animation-duration:52s!important}
+.market-ticker-set{gap:0!important;padding-right:0!important}
+.market-ticker-item{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+ grid-template-rows:auto auto auto!important;align-content:center!important;
+ gap:1px 8px!important;flex:0 0 218px!important;width:218px!important;
+ min-height:68px!important;padding:7px 14px!important;
+ border:0!important;border-right:1px solid #e8ece8!important;
+ border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+.market-ticker-item .ticker-symbol{grid-column:1;grid-row:1;font-size:8px!important;letter-spacing:.06em!important;color:#7e8981!important}
+.market-ticker-item strong{grid-column:1;grid-row:2;font-size:15px!important;letter-spacing:0!important;font-weight:700!important;color:#24322b!important}
+.market-ticker-item .ticker-move{grid-column:2;grid-row:2;align-self:end;text-align:right;font-size:9px!important;font-weight:650!important}
+.market-ticker-item small{grid-column:1/-1;grid-row:3;font-size:7.5px!important;color:#89938d!important}
+.market-ticker-item:hover{background:#f8faf8!important}
+.market-quick-link{border-radius:4px!important;background:transparent!important;border-color:#e3e9e3!important;color:#617268!important;font-weight:600!important}
+.market-quick-link:hover{background:#f0f5f0!important;color:#286444!important}
+.market-data-note{color:#7d8981!important}
+.market-data-note p{background:#fafbfa!important;border-radius:5px!important;border-color:#e5eae5!important}
+.content{max-width:1510px!important;padding-top:23px!important}
+.header{margin-bottom:14px!important}
+.hero-logo{border-radius:8px!important;border-color:#e6eae6!important}
+.eyebrow{font-size:9px!important;letter-spacing:.07em!important;color:#77847c!important}
+.company-title{font-size:clamp(22px,2vw,28px)!important;letter-spacing:-.025em!important;font-weight:690!important;color:#202d27!important}
+.subline{font-size:10px!important;color:#6e7a73!important}
+.pill{border-radius:4px!important;font-size:9px!important;letter-spacing:0!important;font-weight:650!important;padding:3px 7px!important}
+.pill.listed{background:#edf5ef!important;border-color:#d8e8dc!important;color:#34714e!important}
+.selector-box{border-radius:6px!important;border-color:#e0e6e0!important;background:#fff!important;box-shadow:none!important}
+.selector-box label{font-size:9px!important;letter-spacing:.045em!important;font-weight:650!important;color:#75827a!important}
+.selector-box input{font-size:12px!important}
+.tabs{gap:1px!important;border-bottom:1px solid #e0e6e0!important;margin-bottom:18px!important}
+.tabs .tab{font-size:10.5px!important;font-weight:600!important;letter-spacing:0!important;color:#66736b!important;border-radius:0!important;padding:10px 12px!important;min-height:41px!important}
+.tabs .tab:hover{background:transparent!important;color:#256443!important}
+.tabs .tab.active{background:transparent!important;color:#1b7048!important;font-weight:700!important}
+.tabs .tab.active:after{left:11px!important;right:11px!important;height:2px!important;background:#24774d!important}
+.tabs .tab-divider{margin:0 5px!important;background:#e2e7e2!important}
+.page{color:#27342e!important}
+.page>*+*{margin-top:16px!important}
+.card{
+ border:1px solid #e3e8e3!important;border-radius:7px!important;
+ background:#fff!important;box-shadow:none!important;padding:17px!important;
+}
+.card .card{background:#fbfcfa!important;border-color:#e7ece7!important}
+.card-head{margin-bottom:12px!important;gap:12px!important}
+.card-title{font-size:13px!important;font-weight:680!important;letter-spacing:0!important;color:#28352f!important}
+.card-sub{font-size:10px!important;line-height:1.5!important;color:#7e8982!important}
+.section-title{font-size:17px!important;font-weight:680!important;letter-spacing:-.015em!important;color:#27342d!important}
+.module-heading{margin-bottom:17px!important}
+.module-heading h2{font-size:24px!important;font-weight:680!important;letter-spacing:-.025em!important;color:#25322c!important}
+.module-heading .eyebrow{font-size:9px!important}
+.kpis{gap:12px!important;margin-bottom:15px!important}
+.kpis .card{
+ min-height:108px!important;padding:15px 14px!important;
+ border:1px solid #e3e8e3!important;border-radius:6px!important;
+ background:#fff!important;
+}
+.kpi-label{font-size:9px!important;letter-spacing:.045em!important;font-weight:600!important;color:#7a867e!important}
+.kpi-value{font-size:clamp(20px,1.7vw,24px)!important;letter-spacing:-.025em!important;font-weight:690!important;color:#26332c!important}
+.kpi-foot{font-size:9px!important;line-height:1.45!important;color:#89938c!important}
+.chart-wrap{height:225px!important}
+.metric-note,.footer-note{font-size:9px!important;line-height:1.6!important;color:#7e8982!important}
+.tiny-tag{border-radius:4px!important;background:#f7f9f6!important;border-color:#e2e8e2!important;color:#66736a!important;font-size:9px!important;font-weight:600!important}
+.table-wrap{border-radius:6px!important;border-color:#e4e9e4!important}
+.data-table th{background:#f6f8f5!important;color:#758178!important;font-size:9px!important;letter-spacing:.015em!important;font-weight:650!important}
+.data-table td{font-size:10.5px!important;color:#34423a!important}
+.notice,.data-warning,.empty-state{border-radius:6px!important;box-shadow:none!important}
+.source-link,.price-action,.research-btn,.news-refresh-btn{border-radius:5px!important;font-size:10px!important;font-weight:650!important}
+input,select,textarea{border-radius:5px!important}
+.score-chip,.level-box,.mf-group-card,.mf-result{border-radius:6px!important;box-shadow:none!important}
+.two-col,.three-col{gap:13px!important}
+.level-box label,.ep-tech-eyebrow{letter-spacing:.045em!important}
+#page-signals .ep-tech-terminal{border-radius:7px!important;border-color:#e3e8e3!important;box-shadow:none!important}
+#page-signals .ep-level-card,#page-signals .ep-ma-card,#page-signals .ep-delivery-card{border-radius:6px!important}
+.news-item{padding:13px 0!important}
+.news-headline{font-size:13px!important;font-weight:650!important;line-height:1.5!important}
+.news-category-pill,.news-sentiment{border-radius:4px!important;letter-spacing:0!important}
+.assistant-fab{
+ width:auto!important;height:42px!important;min-width:104px!important;padding:0 14px!important;
+ border-radius:6px!important;background:#26342c!important;color:#fff!important;
+ box-shadow:0 2px 7px rgba(31,48,37,.12)!important;
+ flex-direction:row!important;gap:7px!important;
+}
+.assistant-fab:hover{transform:translateY(-1px)!important;box-shadow:0 3px 10px rgba(31,48,37,.15)!important}
+.assistant-fab-spark{display:grid!important;place-items:center!important;width:17px!important;height:17px!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:50%!important;font-size:11px!important;line-height:1!important}
+.assistant-fab-label{font-size:11px!important;font-weight:650!important;letter-spacing:0!important}
+.assistant-widget{bottom:76px!important}
+.assistant-panel{border-radius:8px!important;box-shadow:0 10px 32px rgba(25,40,30,.14)!important}
+.assistant-widget-header{background:#28382f!important}
+.assistant-widget-brand-icon{border-radius:5px!important}
+.assistant-widget-welcome{background:#f7f9f6!important}
+.assistant-chips button{border-radius:5px!important}
+@media(max-width:980px){
+ .content{padding-top:18px!important}
+ .tabs .tab{padding:9px 10px!important}
+}
+@media(max-width:640px){
+ .market-ticker-item{flex-basis:185px!important;width:185px!important;padding:7px 10px!important}
+ .kpis .card{min-height:98px!important;padding:12px!important}
+ .kpi-value{font-size:20px!important}
+ .content{padding-left:12px!important;padding-right:12px!important}
+ .assistant-fab{right:12px!important;bottom:12px!important;min-width:94px!important;height:39px!important}
+ .assistant-widget{bottom:60px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .market-strip-grid.market-ticker-track{animation:none!important}
+}
+
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar">
-  <div class="brand"><div class="brand-mark">I</div><div><strong>INDIA EQUITY ANALYZER</strong><small>INDIA EQUITY RESEARCH</small></div></div>
+  <div class="brand"><div class="brand-mark">I</div><div><strong>INDIA EQUITY ANALYZER</strong><small>INDIAN MARKETS</small></div></div>
   <div><div class="side-label">Recently viewed</div><div id="recentCompanies" class="company-list"></div></div>
   <div class="side-foot"><strong>Research workspace</strong><br>India · NSE & BSE listed equities<br>Live provider feeds · data coverage varies</div>
 </aside>
@@ -1417,7 +1566,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
   <div class="market-strip-topline">
     <div class="market-strip-title">
       <span class="market-live-dot" aria-hidden="true"></span>
-      <strong>MARKET PULSE</strong>
+      <strong>MARKET OVERVIEW</strong>
       <span class="market-strip-caption">Market indices &amp; commodities</span>
     </div>
     <div class="market-strip-tools">
@@ -1462,7 +1611,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
     <div class="header">
       <div class="company-identity">
         <div class="hero-logo" id="heroLogo"><span>EQ</span></div>
-        <div style="min-width:0"><div class="eyebrow">INDIA EQUITY ANALYZER · COMPANY INTELLIGENCE</div><h1 class="company-title" id="companyTitle">Reliance Industries Limited</h1><div class="subline"><span id="tickerText">NSE: RELIANCE</span><span class="pill listed" id="listingPill">LISTED</span><span class="pill" id="periodPill">Latest reported period</span></div></div>
+        <div style="min-width:0"><div class="eyebrow">Company research</div><h1 class="company-title" id="companyTitle">Reliance Industries Limited</h1><div class="subline"><span id="tickerText">NSE: RELIANCE</span><span class="pill listed" id="listingPill">LISTED</span><span class="pill" id="periodPill">Latest reported period</span></div></div>
       </div>
       <div class="selector-box company-search-wrap"><label for="companySearch">Find company</label><input id="companySearch" type="search" placeholder="Company name / NSE symbol / ISIN…" autocomplete="off"/><div id="companySearchResults" class="company-search-results" role="listbox"></div></div>
     </div>
@@ -1939,15 +2088,15 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
   </div>
 
     <!-- Floating AI research assistant: available across every dashboard page -->
-    <button type="button" class="assistant-fab" id="assistantFab" aria-label="Open AI research assistant" aria-expanded="false" aria-controls="assistantWidget" title="Ask India Equity Analyzer">
-      <span class="assistant-fab-spark">✦</span><span class="assistant-fab-label">AI</span>
+    <button type="button" class="assistant-fab" id="assistantFab" aria-label="Open research assistant" aria-expanded="false" aria-controls="assistantWidget" title="Ask a research question">
+      <span class="assistant-fab-spark" aria-hidden="true">?</span><span class="assistant-fab-label">Ask</span>
     </button>
     <div class="assistant-widget" id="assistantWidget" aria-hidden="true">
       <section class="assistant-panel" role="dialog" aria-modal="false" aria-labelledby="assistantWidgetTitle">
         <header class="assistant-widget-header">
           <div class="assistant-widget-brand">
-            <span class="assistant-widget-brand-icon">AI</span>
-            <span class="assistant-widget-brand-copy"><b id="assistantWidgetTitle">India Equity Analyzer Assistant</b><small id="assistantCompanyLabel">Selected company context</small></span>
+            <span class="assistant-widget-brand-icon">R</span>
+            <span class="assistant-widget-brand-copy"><b id="assistantWidgetTitle">Research assistant</b><small id="assistantCompanyLabel">Selected company context</small></span>
           </div>
           <div class="assistant-widget-controls">
             <button type="button" id="assistantNewChatBtn" aria-label="Start a new assistant chat" title="Clear chat and start again">↺</button>
@@ -1956,7 +2105,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
           </div>
         </header>
         <div class="assistant-widget-body">
-          <div class="assistant-widget-welcome"><div><div class="eyebrow">RESEARCH COPILOT</div><p>Ask about financials, valuation, technicals, news or industry peers. Answers use the data currently loaded in your dashboard. You can ask by microphone and listen to each answer aloud.</p></div><span class="assistant-mark">✦</span></div>
+          <div class="assistant-widget-welcome"><div><div class="eyebrow">Research help</div><p>Ask about financials, valuation, technicals, news or industry peers. Answers use the data currently loaded in your dashboard. You can ask by microphone and listen to each answer aloud.</p></div><span class="assistant-mark" aria-hidden="true"></span></div>
           <div class="assistant-context" id="assistantContextStatus">Using the selected company and its currently loaded dashboard data.</div>
           <div class="assistant-chips">
             <button type="button" data-assistant-query="Give me a complete company overview">Company overview</button>
