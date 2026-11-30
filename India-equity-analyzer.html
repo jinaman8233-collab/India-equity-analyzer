@@ -1548,6 +1548,17 @@ input,select,textarea{border-radius:5px!important}
  .market-strip-grid.market-ticker-track{animation:none!important}
 }
 
+
+/* Final spacing pass: a little more breathing room on wide screens */
+@media(min-width:1280px){
+ .content{padding-left:30px!important;padding-right:30px!important}
+ .kpis .card{padding-left:16px!important;padding-right:16px!important}
+ .two-col,.three-col{column-gap:16px!important}
+}
+@media(min-width:1600px){
+ .content{max-width:1500px!important}
+ .market-ticker-item{flex-basis:228px!important;width:228px!important}
+}
 </style>
 </head>
 <body>
