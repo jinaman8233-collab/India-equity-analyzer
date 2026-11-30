@@ -2927,9 +2927,66 @@ function renderSignal(t,f,news,newsLoaded){epRenderDarkTechnical(t,companies[sel
 function renderFundamentalChecks(f){document.getElementById('fundamentalChecks').innerHTML=smallTable(['Metric','Latest reading','Score contribution'],f.checks);}
 function populatePaperDefaults(t,stance){const entry=document.getElementById('paperEntry'),stop=document.getElementById('paperStop'),target=document.getElementById('paperTarget');if(!entry.value)entry.value=t.last.close.toFixed(2);const buyStop=Math.min(t.support*0.99,t.last.close-1.5*t.atr);const buyTarget=t.resistance>t.last.close?t.resistance:t.last.close+2*t.atr;const side=document.getElementById('paperSide').value;if(!stop.value)stop.value=(side==='BUY'?buyStop:Math.max(t.resistance*1.01,t.last.close+1.5*t.atr)).toFixed(2);if(!target.value)target.value=(side==='BUY'?buyTarget:(t.support<t.last.close?t.support:t.last.close-2*t.atr)).toFixed(2);}
 function previewPaperOrder(){const side=document.getElementById('paperSide').value,qty=Number(document.getElementById('paperQty').value),entry=Number(document.getElementById('paperEntry').value),stop=Number(document.getElementById('paperStop').value),target=Number(document.getElementById('paperTarget').value),riskBudget=Number(document.getElementById('paperRiskBudget').value),type=document.getElementById('paperOrderType').value;const out=document.getElementById('paperOrderPreview');if(!(qty>0&&entry>0&&stop>0&&target>0)){out.textContent='Enter a valid positive quantity, entry, stop-loss and target to preview this paper order.';return;}const perShareRisk=Math.abs(entry-stop),totalRisk=perShareRisk*qty,notional=entry*qty,rewardPerShare=Math.abs(target-entry),rr=perShareRisk?rewardPerShare/perShareRisk:0;const directionValid=side==='BUY'?(stop<entry&&target>entry):(stop>entry&&target<entry);out.innerHTML=`<strong>${side} ${fmt(qty,0)} shares · ${type} · ${escHTML(companies[selected].brand)}</strong><br>Reference entry: ₹${fmt(entry,2)} · Indicative stop: ₹${fmt(stop,2)} · Indicative target: ₹${fmt(target,2)}<br>Estimated notional: <strong>₹${fmt(notional,2)}</strong> · Estimated risk to stop: <strong>₹${fmt(totalRisk,2)}</strong> · Potential reward to target: ₹${fmt(rewardPerShare*qty,2)} · Reward / risk: ${fmt(rr,2)}:1<br>${riskBudget>0?`Risk-budget quantity guide: ${fmt(Math.floor(riskBudget/Math.max(perShareRisk,0.01)),0)} shares for a ₹${fmt(riskBudget,0)} risk budget.`:''}<br><span class="${directionValid?'positive':'negative'}">${directionValid?'Stop and target are on the expected sides of entry.':'Warning: stop-loss / target side does not match the selected BUY / SELL direction.'}</span><br><strong>Paper preview only — no order has been sent to any broker or exchange.</strong>`;}
-async function loadResearchForSelected(force=false){const id=selected,token=++researchRequestToken,c=companies[id];if(!force&&researchCache[id]&&researchCache[id].news?.period===selectedNewsPeriod&&Date.now()-(researchLastLoaded[id]||0)<5*60*1000){renderResearchFromCache();document.getElementById('researchStatus').textContent=`${c.brand} · cached research refreshed ${Math.max(0,Math.round((Date.now()-researchLastLoaded[id])/60000))} min ago`;return;}if(paperDefaultCompany!==id){paperDefaultCompany=id;document.getElementById('paperEntry').value='';document.getElementById('paperStop').value='';document.getElementById('paperTarget').value='';document.getElementById('paperSide').value='BUY';}document.getElementById('researchStatus').textContent=`Loading ${c.brand} price indicators and news…`;document.getElementById('signalBadge').textContent='ANALYSIS LOADING';document.getElementById('technicalStatus').textContent='Loading daily history…';document.getElementById('newsCoverageTag').textContent='Loading…';document.getElementById('companyNewsSearch').href=`https://news.google.com/search?q=${encodeURIComponent(c.brand+' stock India')}`;document.getElementById('companyExchangeNews').href='https://www.nseindia.com/companies-listing/corporate-filings-announcements';
- const symbol=companyYahooSymbol(id);const newsPromise=loadCompanyNews(id,selectedNewsPeriod);const techPromise=fetchYahooChart(symbol,{range:'2y',interval:'1d'}).then(buildTechnical);const benchmarkPromise=fetchYahooChart('^NSEI',{range:'2y',interval:'1d'});const [newsResult,techResult,betaResult]=await Promise.allSettled([newsPromise,techPromise,benchmarkPromise]);if(token!==researchRequestToken||id!==selected)return;const news=newsResult.status==='fulfilled'?newsResult.value:{items:[],errors:[newsResult.reason?.message||'News unavailable']};const tech=techResult.status==='fulfilled'?techResult.value:null;if(tech){tech.beta=betaResult.status==='fulfilled'?calcBeta(tech.bars,betaResult.value):{value:null,observations:0,window:'Up to 1 year',benchmark:'NIFTY 50'};}const fund=fundamentalScore(c);researchCache[id]={news,tech,fund,newsLoaded:newsResult.status==='fulfilled'&&!!news.hasRecentStock};researchLastLoaded[id]=Date.now();renderNews(news);if(tech){renderSignal(tech,fund,news,researchCache[id].newsLoaded); }else{document.getElementById('signalBadge').className='signal-badge avoid';document.getElementById('signalBadge').textContent='INSUFFICIENT MARKET DATA';document.getElementById('signalScore').innerHTML='—<span style="font-size:12px;color:var(--muted);font-weight:600"> / 100</span>';document.getElementById('signalSummary').textContent=techResult.reason?.message||'Daily price history could not be loaded. No technical recommendation is generated.';document.getElementById('technicalStatus').textContent='Unavailable';document.getElementById('technicalKpis').innerHTML='<div class="empty-state" style="grid-column:1/-1"><strong>Technical indicators unavailable</strong>Try again later or check the source history directly.</div>';document.getElementById('technicalTable').innerHTML='';document.getElementById('priceLevels').innerHTML='<div class="empty-state" style="grid-column:1/-1"><strong>Price levels unavailable</strong>Insufficient daily price history.</div>';document.getElementById('epTechAsOf').textContent='Technical feed unavailable';document.getElementById('epTechCompany').textContent=companies[selected]?.brand||companies[selected]?.name||'Selected stock';document.getElementById('epTechSymbol').textContent='Waiting for a usable daily OHLC history';document.getElementById('epTechPrice').textContent='—';document.getElementById('epTechChange').textContent='Price data unavailable';document.getElementById('epPivotLevels').innerHTML='<div class="ep-level-placeholder">Support and resistance cannot be calculated until daily price history is available.</div>';document.getElementById('epMovingAverages').innerHTML='<div class="ep-ma-empty">Moving averages are unavailable because daily price history did not load.</div>';epDeliveryEmpty('Delivery history cannot be displayed until a selected stock and valid market data are available.');document.getElementById('fundamentalChecks').innerHTML=smallTable(['Metric','Latest reading','Score contribution'],fund.checks);}
- const info=[];if(newsResult.status==='rejected')info.push('news feed unavailable');if(techResult.status==='rejected')info.push('technical feed unavailable');document.getElementById('researchStatus').textContent=`${c.brand} · ${info.length?info.join(' · '):`${news.items.length} news headlines, ${tech.bars.length} daily candles loaded`} · updated ${new Date().toLocaleTimeString('en-IN')}`;}
+async function loadResearchForSelected(force=false){
+ const id=selected,token=++researchRequestToken,c=companies[id];
+ if(!force&&researchCache[id]?.tech&&Date.now()-(researchLastLoaded[id]||0)<5*60*1000){
+  renderResearchFromCache();
+  document.getElementById('researchStatus').textContent=`${c.brand} · technical indicators refreshed ${Math.max(0,Math.round((Date.now()-(researchLastLoaded[id]||0))/60000))} min ago`;
+  return;
+ }
+ if(paperDefaultCompany!==id){
+  paperDefaultCompany=id;
+  document.getElementById('paperEntry').value='';
+  document.getElementById('paperStop').value='';
+  document.getElementById('paperTarget').value='';
+  document.getElementById('paperSide').value='BUY';
+ }
+ document.getElementById('researchStatus').textContent=`Loading ${c.brand} daily candles and technical indicators…`;
+ document.getElementById('signalBadge').textContent='ANALYSIS LOADING';
+ document.getElementById('technicalStatus').textContent='Loading daily history…';
+ const symbol=companyYahooSymbol(id);
+ const [techResult,betaResult]=await Promise.allSettled([
+  fetchYahooChart(symbol,{range:'2y',interval:'1d'},true).then(buildTechnical),
+  fetchYahooChart('^NSEI',{range:'2y',interval:'1d'},true)
+ ]);
+ if(token!==researchRequestToken||id!==selected)return;
+ const tech=techResult.status==='fulfilled'?techResult.value:null;
+ const news=researchCache[id]?.news||{items:[]};
+ const newsLoaded=!!researchCache[id]?.newsLoaded;
+ if(tech){
+  tech.beta=betaResult.status==='fulfilled'
+   ?calcBeta(tech.bars,betaResult.value)
+   :{value:null,observations:0,window:'Up to 1 year',benchmark:'NIFTY 50'};
+ }
+ const fund=fundamentalScore(c);
+ researchCache[id]={...(researchCache[id]||{}),tech,fund,news,newsLoaded};
+ researchLastLoaded[id]=Date.now();
+ if(tech){
+  renderSignal(tech,fund,news,newsLoaded);
+ }else{
+  document.getElementById('signalBadge').className='signal-badge avoid';
+  document.getElementById('signalBadge').textContent='INSUFFICIENT MARKET DATA';
+  document.getElementById('signalScore').innerHTML='—<span style="font-size:12px;color:var(--muted);font-weight:600"> / 100</span>';
+  document.getElementById('signalSummary').textContent=techResult.reason?.message||'Daily price history could not be loaded. No technical recommendation is generated.';
+  document.getElementById('technicalStatus').textContent='Unavailable';
+  document.getElementById('technicalKpis').innerHTML='<div class="empty-state" style="grid-column:1/-1"><strong>Technical indicators unavailable</strong>Try again later or check the source history directly.</div>';
+  document.getElementById('technicalTable').innerHTML='';
+  document.getElementById('priceLevels').innerHTML='<div class="empty-state" style="grid-column:1/-1"><strong>Price levels unavailable</strong>Insufficient daily price history.</div>';
+  document.getElementById('epTechAsOf').textContent='Technical feed unavailable';
+  document.getElementById('epTechCompany').textContent=c.brand||c.name||'Selected stock';
+  document.getElementById('epTechSymbol').textContent='Waiting for a usable daily OHLC history';
+  document.getElementById('epTechPrice').textContent='—';
+  document.getElementById('epTechChange').textContent='Price data unavailable';
+  document.getElementById('epPivotLevels').innerHTML='<div class="ep-level-placeholder">Support and resistance cannot be calculated until daily price history is available.</div>';
+  document.getElementById('epMovingAverages').innerHTML='<div class="ep-ma-empty">Moving averages are unavailable because daily price history did not load.</div>';
+  epDeliveryEmpty('Delivery history cannot be displayed until a selected stock and valid market data are available.');
+  document.getElementById('fundamentalChecks').innerHTML=smallTable(['Metric','Latest reading','Score contribution'],fund.checks);
+ }
+ const statusParts=[];
+ if(techResult.status==='rejected')statusParts.push('technical feed unavailable');
+ if(betaResult.status==='rejected')statusParts.push('NIFTY benchmark unavailable');
+ document.getElementById('researchStatus').textContent=`${c.brand} · ${statusParts.length?statusParts.join(' · '):`${tech.bars.length} daily candles and technical indicators loaded`} · updated ${new Date().toLocaleTimeString('en-IN')}`;
+}
 function initResearch(){
  document.getElementById('refreshResearchBtn')?.addEventListener('click',()=>loadResearchForSelected(true));
  document.getElementById('refreshNewsFeed')?.addEventListener('click',()=>loadNewsForSelected(true));
