@@ -2156,9 +2156,7 @@ input,select,textarea{border-radius:5px!important}
 
 </main>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-<script src="supabase-auth.js"></script>
+
 <script>
 const companies = {};
 const requestCache = new Map();
@@ -3722,9 +3720,9 @@ let simMarketStatusText='Waiting for market data.';
 let simState={cash:SIM_START_CASH,reserved:0,realized:0,stocks:[],stockTrades:[],derivatives:[],derivativeTrades:[]};
 function simMoney(n){return '₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function simNumber(n,d=2){return Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});}
-function simUserStorageKey(){return SIM_STORAGE_KEY+':'+(window.IEA_AUTH?.user?.id||'guest');}
+function simUserStorageKey(){return SIM_STORAGE_KEY+':guest';}
 function simReadState(){try{const v=JSON.parse(localStorage.getItem(simUserStorageKey())||'null');if(v&&v.cash!=null&&Array.isArray(v.stocks)&&Array.isArray(v.derivatives)){simState={...simState,...v};}}catch(e){console.warn('Could not restore simulation state:',e.message);}}
-function simSaveState(){try{localStorage.setItem(simUserStorageKey(),JSON.stringify(simState));}catch(e){console.warn('Could not save local simulation state:',e.message);}if(window.IEA_AUTH?.user)window.IEA_AUTH.saveWorkspace('simulator',simState).catch(e=>console.warn('Could not sync simulator to Supabase:',e.message));}
+function simSaveState(){try{localStorage.setItem(simUserStorageKey(),JSON.stringify(simState));}catch(e){console.warn('Could not save local simulation state:',e.message);}}
 function simAvailable(){return simState.cash-simState.reserved;}
 function simStockValue(){return simState.stocks.reduce((a,x)=>a+(Number(x.mark)||Number(x.avg)||0)*x.qty,0);}
 function simStockUnrealized(){return simState.stocks.reduce((a,x)=>a+((Number(x.mark)||Number(x.avg))-x.avg)*x.qty,0);}
@@ -4171,18 +4169,8 @@ function initAssistant(){
 }
 
 
-let ieaBootedUserId=null;
-async function bootIndiaEquityWorkspace(user){
- if(!user||ieaBootedUserId===user.id)return;
- ieaBootedUserId=user.id;
- simState={cash:SIM_START_CASH,reserved:0,realized:0,stocks:[],stockTrades:[],derivatives:[],derivativeTrades:[]};
- initUniversalDashboard();initMfExplorer();initSimulators();initDashboardAutoRefresh();initGlobalMarketStrip();initAssistant();
- const cloudState=await window.IEA_AUTH.loadWorkspace('simulator');
- if(cloudState&&cloudState.cash!=null&&Array.isArray(cloudState.stocks)&&Array.isArray(cloudState.derivatives)){simState={...simState,...cloudState};simSaveState();renderEquitySimulator();renderFnoSimulator();}
- else simSaveState();
-}
-window.addEventListener('iea-auth-ready',event=>{const user=event.detail?.user;if(user)bootIndiaEquityWorkspace(user);else ieaBootedUserId=null;});
-window.IEA_AUTH.ready.then(()=>{if(window.IEA_AUTH.user)bootIndiaEquityWorkspace(window.IEA_AUTH.user);});
+simState={cash:SIM_START_CASH,reserved:0,realized:0,stocks:[],stockTrades:[],derivatives:[],derivativeTrades:[]};
+initUniversalDashboard();initMfExplorer();initSimulators();initDashboardAutoRefresh();initGlobalMarketStrip();initAssistant();
 </script>
 </body>
 </html>
