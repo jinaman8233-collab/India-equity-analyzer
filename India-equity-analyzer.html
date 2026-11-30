@@ -1238,6 +1238,14 @@ body{background:#f7f9fa;color:#18242f;font-family:Inter,"Segoe UI",Arial,sans-se
 .market-ticker-set{display:flex;align-items:stretch;gap:9px;flex:0 0 auto;padding-right:9px}
 .market-ticker-item{display:flex;flex-direction:column;justify-content:center;gap:2px;flex:0 0 222px;width:222px;min-height:74px;padding:9px 12px;border:1px solid #edf0f2;border-radius:9px;background:#fff;text-decoration:none;color:#243343;box-shadow:none}
 .market-ticker-item:hover{border-color:#c8e6d7;background:#fbfefc}
+.market-mcx-row{display:grid;grid-template-columns:220px minmax(0,1fr);align-items:center;gap:12px;margin:10px 0 4px;padding:8px 12px;border:1px solid #e8edf1;border-radius:10px;background:#fff;min-width:0}
+.market-mcx-heading{display:flex;flex-direction:column;gap:3px;min-width:0}
+.market-mcx-heading strong{font-size:9px;letter-spacing:.09em;color:#73818e}
+.market-mcx-heading span{font-size:9px;color:#98a3ac;line-height:1.35}
+.market-mcx-widget{min-width:0;overflow:hidden;min-height:42px}
+.market-mcx-widget .tradingview-widget-container{width:100%;min-width:0}
+.market-mcx-widget .tradingview-widget-container__widget{width:100%;min-height:42px}
+@media(max-width:850px){.market-mcx-row{grid-template-columns:1fr;gap:5px}.market-mcx-widget{min-height:45px}}
 .market-ticker-item .ticker-symbol{font-size:8px;font-weight:800;letter-spacing:.08em;color:#84919d}
 .market-ticker-item strong{font-size:16px;line-height:1.18;letter-spacing:-.02em;font-weight:800;color:#1d2a36;overflow-wrap:anywhere}
 .market-ticker-item .ticker-move{font-size:9px;font-weight:750;line-height:1.3}
@@ -1578,11 +1586,11 @@ input,select,textarea{border-radius:5px!important}
     <div class="market-strip-title">
       <span class="market-live-dot" aria-hidden="true"></span>
       <strong>MARKET OVERVIEW</strong>
-      <span class="market-strip-caption">Market indices &amp; commodities</span>
+      <span class="market-strip-caption">Market indices &amp; MCX bullion futures</span>
     </div>
     <div class="market-strip-tools">
-      <span id="marketStripUpdated" role="status" aria-live="polite">Loading latest market quotes…</span>
-      <button type="button" id="marketTickerPause" class="market-tool-btn" aria-pressed="false">Pause ticker</button>
+      <span id="marketStripUpdated" role="status" aria-live="polite">Loading index quotes and MCX bullion prices…</span>
+      <button type="button" id="marketTickerPause" class="market-tool-btn" aria-pressed="false">Pause index ticker</button>
       <button type="button" id="refreshMarketsBtn" class="market-tool-btn market-tool-primary">↻ Refresh</button>
     </div>
   </div>
@@ -1592,15 +1600,35 @@ input,select,textarea{border-radius:5px!important}
         <div class="market-ticker-item"><b>NIFTY 50</b><span>Loading quote…</span></div>
         <div class="market-ticker-item"><b>SENSEX</b><span>Loading quote…</span></div>
         <div class="market-ticker-item"><b>BANK NIFTY</b><span>Loading quote…</span></div>
-        <div class="market-ticker-item"><b>GOLD</b><span>Loading quote…</span></div>
-        <div class="market-ticker-item"><b>SILVER</b><span>Loading quote…</span></div>
       </div>
       <div class="market-ticker-set" aria-hidden="true" inert>
         <div class="market-ticker-item"><b>NIFTY 50</b><span>Loading quote…</span></div>
         <div class="market-ticker-item"><b>SENSEX</b><span>Loading quote…</span></div>
         <div class="market-ticker-item"><b>BANK NIFTY</b><span>Loading quote…</span></div>
-        <div class="market-ticker-item"><b>GOLD</b><span>Loading quote…</span></div>
-        <div class="market-ticker-item"><b>SILVER</b><span>Loading quote…</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="market-mcx-row" aria-label="MCX bullion futures prices">
+    <div class="market-mcx-heading">
+      <strong>MCX BULLION FUTURES</strong>
+      <span>Near-month continuous contracts · Gold ₹/10 g · Silver ₹/kg</span>
+    </div>
+    <div class="market-mcx-widget">
+      <div class="tradingview-widget-container">
+        <div class="tradingview-widget-container__widget"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+        {
+          "symbols": [
+            {"proName": "MCX:GOLD1!", "title": "MCX Gold · ₹/10 g"},
+            {"proName": "MCX:SILVER1!", "title": "MCX Silver · ₹/kg"}
+          ],
+          "showSymbolLogo": false,
+          "isTransparent": true,
+          "displayMode": "regular",
+          "colorTheme": "light",
+          "locale": "en"
+        }
+        </script>
       </div>
     </div>
   </div>
@@ -1614,7 +1642,7 @@ input,select,textarea{border-radius:5px!important}
     </div>
     <details class="market-data-note">
       <summary>Data sources &amp; delays</summary>
-      <p>Index quotes use Yahoo Finance and may be delayed. Gold and silver use COMEX futures converted to indicative INR values; they are not MCX contract quotes or retail bullion rates. Each ticker item shows its provider timestamp. If a feed is unavailable, the ticker shows that status rather than reusing an old price. Sources: <a href="https://finance.yahoo.com/quote/%5ENSEI/" target="_blank" rel="noopener">NIFTY 50</a>, <a href="https://finance.yahoo.com/quote/%5EBSESN/" target="_blank" rel="noopener">SENSEX</a>, <a href="https://finance.yahoo.com/quote/%5ENSEBANK/" target="_blank" rel="noopener">BANK NIFTY</a>, <a href="https://finance.yahoo.com/quote/GC=F/" target="_blank" rel="noopener">COMEX Gold</a>, <a href="https://finance.yahoo.com/quote/SI=F/" target="_blank" rel="noopener">COMEX Silver</a>.</p>
+      <p>Index quotes use Yahoo Finance and may be delayed. Gold and silver are shown from TradingView's continuous near-month MCX futures symbols, not international metal futures or retail bullion rates. MCX Gold is quoted per 10 grams and MCX Silver per kilogram. TradingView quote availability and delay depend on its market-data entitlements. Sources: <a href="https://finance.yahoo.com/quote/%5ENSEI/" target="_blank" rel="noopener">NIFTY 50</a>, <a href="https://finance.yahoo.com/quote/%5EBSESN/" target="_blank" rel="noopener">SENSEX</a>, <a href="https://finance.yahoo.com/quote/%5ENSEBANK/" target="_blank" rel="noopener">BANK NIFTY</a>, <a href="https://www.tradingview.com/symbols/MCX-GOLD1%21/" target="_blank" rel="noopener">MCX Gold futures</a>, <a href="https://www.tradingview.com/symbols/MCX-SILVER1%21/" target="_blank" rel="noopener">MCX Silver futures</a>, <a href="https://www.mcxindia.com/" target="_blank" rel="noopener">Official MCX</a>.</p>
     </details>
   </div>
 </section>
@@ -3894,13 +3922,10 @@ document.getElementById("refreshPageBtn")?.addEventListener("click",refreshCurre
 const GLOBAL_MARKET_INSTRUMENTS=[
  {key:'nifty',label:'NIFTY 50',exchange:'NSE INDEX',symbol:'^NSEI',kind:'index',url:'https://finance.yahoo.com/quote/%5ENSEI/'},
  {key:'sensex',label:'SENSEX',exchange:'BSE INDEX',symbol:'^BSESN',kind:'index',url:'https://finance.yahoo.com/quote/%5EBSESN/'},
- {key:'bank',label:'BANK NIFTY',exchange:'NSE INDEX',symbol:'^NSEBANK',kind:'index',url:'https://finance.yahoo.com/quote/%5ENSEBANK/'},
- {key:'gold',label:'GOLD',exchange:'COMEX FUTURES',symbol:'GC=F',kind:'gold',url:'https://finance.yahoo.com/quote/GC=F/'},
- {key:'silver',label:'SILVER',exchange:'COMEX FUTURES',symbol:'SI=F',kind:'silver',url:'https://finance.yahoo.com/quote/SI=F/'}
+ {key:'bank',label:'BANK NIFTY',exchange:'NSE INDEX',symbol:'^NSEBANK',kind:'index',url:'https://finance.yahoo.com/quote/%5ENSEBANK/'}
 ];
 let globalMarketQuoteBusy=false;
 let globalMarketLastLoaded=0;
-let globalMarketFxQuote=null;
 let marketTickerPaused=false;
 function marketNumber(value,digits=2){return Number(value).toLocaleString('en-IN',{minimumFractionDigits:digits,maximumFractionDigits:digits});}
 function marketTimeLabel(seconds){
@@ -3926,24 +3951,14 @@ function marketExtractQuote(result){
  const change=Number.isFinite(previous)&&previous>0?price-previous:null;
  return {price,previous,change,changePct:change!=null?change/previous*100:null,timestamp,currency:meta.currency||'',marketState:meta.marketState||''};
 }
-function marketTickerCard(item,quote,fxQuote){
+function marketTickerCard(item,quote){
  if(!quote||quote.error){
   return '<a class="market-ticker-item market-ticker-error" href="'+item.url+'" target="_blank" rel="noopener"><span class="ticker-symbol">'+escHTML(item.label)+'</span><strong>Unavailable</strong><small>'+escHTML(quote?.error||'Provider did not return a quote')+'</small></a>';
  }
  const pct=quote.changePct,moveClass=pct==null?'neutral':pct>0?'positive':pct<0?'negative':'neutral';
  const moveText=pct==null?'Change not returned':(quote.change>=0?'+':'')+marketNumber(quote.change,2)+' ('+(pct>=0?'+':'')+marketNumber(pct,2)+'%)';
- let value=marketNumber(quote.price,2),sub='Index points';
- if(item.kind==='gold'&&fxQuote?.price>0){
-  value='₹'+marketNumber(quote.price*fxQuote.price*10/31.1034768,0);
-  sub='Per 10 g · indicative COMEX to INR';
- }else if(item.kind==='silver'&&fxQuote?.price>0){
-  value='₹'+marketNumber(quote.price*fxQuote.price*1000/31.1034768,0);
-  sub='Per kg · indicative COMEX to INR';
- }else if(item.kind==='gold'||item.kind==='silver'){
-  value='$'+marketNumber(quote.price,2);
-  sub='USD / troy oz · INR conversion unavailable';
- }
- return '<a class="market-ticker-item" href="'+item.url+'" target="_blank" rel="noopener"><span class="ticker-symbol">'+escHTML(item.label)+'</span><strong>'+escHTML(value)+'</strong><span class="ticker-move '+moveClass+'">'+escHTML(moveText)+'</span><small>'+escHTML(sub)+' · '+escHTML(marketTimeLabel(quote.timestamp))+'</small></a>';
+ const value=marketNumber(quote.price,2);
+ return '<a class="market-ticker-item" href="'+item.url+'" target="_blank" rel="noopener"><span class="ticker-symbol">'+escHTML(item.label)+'</span><strong>'+escHTML(value)+'</strong><span class="ticker-move '+moveClass+'">'+escHTML(moveText)+'</span><small>Index points · '+escHTML(marketTimeLabel(quote.timestamp))+'</small></a>';
 }
 function renderMarketTickerSet(cards){
  const escapedCards=cards.join('');
@@ -3964,31 +3979,27 @@ async function refreshGlobalMarketStrip(force=false){
  if(!grid)return;
  globalMarketQuoteBusy=true;
  if(button){button.disabled=true;button.textContent='Refreshing…';}
- if(stamp)stamp.textContent='Updating market quotes…';
+ if(stamp)stamp.textContent='Updating index quotes…';
  try{
-  const requests=await Promise.allSettled([
-   ...GLOBAL_MARKET_INSTRUMENTS.map(item=>fetchYahooChart(item.symbol,{range:'1d',interval:'1m'})),
-   fetchYahooChart('INR=X',{range:'1d',interval:'1m'})
-  ]);
+  const requests=await Promise.allSettled(
+   GLOBAL_MARKET_INSTRUMENTS.map(item=>fetchYahooChart(item.symbol,{range:'1d',interval:'1m'}))
+  );
   const quotes={};
   GLOBAL_MARKET_INSTRUMENTS.forEach((item,i)=>{
    quotes[item.key]=requests[i].status==='fulfilled'?marketExtractQuote(requests[i].value):{error:requests[i].reason?.message||'Quote unavailable'};
   });
-  let fxQuote=null;
-  if(requests[5].status==='fulfilled'){try{fxQuote=marketExtractQuote(requests[5].value);}catch(_){fxQuote=null;}}
-  globalMarketFxQuote=fxQuote;
-  const cards=GLOBAL_MARKET_INSTRUMENTS.map(item=>marketTickerCard(item,quotes[item.key],fxQuote));
+  const cards=GLOBAL_MARKET_INSTRUMENTS.map(item=>marketTickerCard(item,quotes[item.key]));
   grid.innerHTML=renderMarketTickerSet(cards);
   setMarketTickerPause(marketTickerPaused);
   const okCount=Object.values(quotes).filter(x=>!x.error).length;
   const latestTimestamp=Math.max(0,...Object.values(quotes).filter(x=>!x.error).map(x=>Number(x.timestamp)||0));
-  if(stamp)stamp.textContent=okCount+'/5 quotes · latest provider update '+(latestTimestamp?marketTimeLabel(latestTimestamp):'timestamp unavailable');
+  if(stamp)stamp.textContent=okCount+'/3 index quotes · latest provider update '+(latestTimestamp?marketTimeLabel(latestTimestamp):'timestamp unavailable')+' · MCX bullion in adjacent ticker';
   globalMarketLastLoaded=Date.now();
  }catch(e){
-  const cards=GLOBAL_MARKET_INSTRUMENTS.map(item=>marketTickerCard(item,{error:e.message},null));
+  const cards=GLOBAL_MARKET_INSTRUMENTS.map(item=>marketTickerCard(item,{error:e.message}));
   grid.innerHTML=renderMarketTickerSet(cards);
   setMarketTickerPause(marketTickerPaused);
-  if(stamp)stamp.textContent='Quote refresh failed · no old prices shown';
+  if(stamp)stamp.textContent='Index quote refresh failed · MCX bullion ticker loads separately';
   globalMarketLastLoaded=Date.now();
  }finally{
   globalMarketQuoteBusy=false;
@@ -4014,7 +4025,7 @@ function assistantMetrics(items){return `<div class="assistant-answer-metrics">$
 function runAssistantAnalysis(query,companyId=selected){
  const q=String(query||'overview').toLowerCase();
  if(/\b(nifty|sensex|bank\s*nifty|gold|silver|market pulse|market indices|stock market today|indices)\b/.test(q)){
-  return `<h3 class="assistant-answer-title">Market pulse</h3>${assistantSection('Dashboard market cards','<p>The latest available NIFTY 50, SENSEX and BANK NIFTY index quotes are shown in the Market Pulse cards at the top of this dashboard. Gold and silver use COMEX futures converted to indicative INR values, not MCX contract quotes. Each card shows its quote timestamp and provider status. When a quote is unavailable, the dashboard reports that instead of reusing an old value.</p>')}${assistantSection('Open instrument sources','<div class="assistant-source-links"><a href="https://finance.yahoo.com/quote/%5ENSEI/" target="_blank" rel="noopener">NIFTY 50 ↗</a><a href="https://finance.yahoo.com/quote/%5EBSESN/" target="_blank" rel="noopener">SENSEX ↗</a><a href="https://finance.yahoo.com/quote/%5ENSEBANK/" target="_blank" rel="noopener">BANK NIFTY ↗</a><a href="https://finance.yahoo.com/quote/GC=F/" target="_blank" rel="noopener">COMEX Gold ↗</a><a href="https://finance.yahoo.com/quote/SI=F/" target="_blank" rel="noopener">COMEX Silver ↗</a><a href="https://www.mcxindia.com/" target="_blank" rel="noopener">Official MCX ↗</a></div>')}`;
+  return `<h3 class="assistant-answer-title">Market pulse</h3>${assistantSection('Dashboard market cards','<p>The latest available NIFTY 50, SENSEX and BANK NIFTY index quotes are shown in the Market Pulse cards at the top of this dashboard. Gold and silver are displayed separately using TradingView's continuous near-month MCX futures symbols: MCX:GOLD1! (₹ per 10 grams) and MCX:SILVER1! (₹ per kilogram). These are exchange futures quotes, not international spot prices or retail bullion rates; TradingView's data delay and availability depend on market-data entitlements.</p>')}${assistantSection('Open instrument sources','<div class="assistant-source-links"><a href="https://finance.yahoo.com/quote/%5ENSEI/" target="_blank" rel="noopener">NIFTY 50 ↗</a><a href="https://finance.yahoo.com/quote/%5EBSESN/" target="_blank" rel="noopener">SENSEX ↗</a><a href="https://finance.yahoo.com/quote/%5ENSEBANK/" target="_blank" rel="noopener">BANK NIFTY ↗</a><a href="https://www.tradingview.com/symbols/MCX-GOLD1%21/" target="_blank" rel="noopener">MCX Gold Futures ↗</a><a href="https://www.tradingview.com/symbols/MCX-SILVER1%21/" target="_blank" rel="noopener">MCX Silver Futures ↗</a><a href="https://www.mcxindia.com/" target="_blank" rel="noopener">Official MCX ↗</a></div>')}`;
 }
  if(/\b(mutual fund|mutual funds|sip|nav|elss|debt fund|equity fund|hybrid fund)\b/.test(q)){
   return `<h3 class="assistant-answer-title">Mutual fund research help</h3>${assistantSection('What to compare','<p>Use the Mutual Funds page to search schemes and compare available NAV history, returns, expense ratio, category, benchmark and risk metrics.</p><ul><li>Equity: large-cap, mid-cap, small-cap, flexi-cap, multi-cap, ELSS, value and sectoral funds.</li><li>Debt: liquid, overnight, money-market, corporate-bond and gilt funds.</li><li>Hybrid: aggressive, conservative, balanced, arbitrage and multi-asset funds.</li><li>Index funds, ETFs and fund-of-funds where reported.</li></ul><p>Past performance is not guaranteed. Compare rolling returns, drawdowns, costs, concentration and benchmark consistency.</p>')}<p><button type="button" class="tiny-tag" data-goto="mutualfunds">Open Mutual Fund Explorer ↗</button></p>`;
