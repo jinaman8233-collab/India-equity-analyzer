@@ -2320,11 +2320,21 @@ function openIndexCompany(symbol,name){
  activatePage('overview');
 }
 
-function activatePage(page){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${page}`));if(page==='indices'){renderIndexUniverse();loadIndexPulse(false);}if(page==='signals'&&selected)loadResearchForSelected();if(page==='competitors'&&selected){drawCompare();loadPeerFundamentalsForComparison();}if(page==='mutualfunds'){renderMfGroups();loadFeaturedMutualFunds();}if(page==='equitysim'){renderEquitySimulator();refreshSimulatorPortfolioPrices(true);refreshSimOrderQuoteSilently();}if(page==='fnosim')renderFnoSimulator();}
+function activatePage(page){
+ document.querySelectorAll('.tab').forEach(b=>{const active=b.dataset.page===page;b.classList.toggle('active',active);b.setAttribute('aria-selected',active?'true':'false');});
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${page}`));
+ if(page==='indices'){renderIndexUniverse();loadIndexPulse(false);}
+ if(page==='news'&&selected)loadNewsForSelected(false);
+ if(page==='signals'&&selected)loadResearchForSelected(false);
+ if(page==='competitors'&&selected){drawCompare();loadPeerFundamentalsForComparison();}
+ if(page==='mutualfunds'){renderMfGroups();loadFeaturedMutualFunds();}
+ if(page==='equitysim'){renderEquitySimulator();refreshSimulatorPortfolioPrices(true);refreshSimOrderQuoteSilently();}
+ if(page==='fnosim')renderFnoSimulator();
+}
 function selectCompany(id){if(!companies[id])return;selected=id;peerFundamentalToken++;industryPeerRecords=[];industryPeerBasis='';industryPeerTarget='';companies[id].annuals=companies[id].annuals||[];companies[id].quarters=companies[id].quarters||[];update();syncPriceCompany();if(candleRange==='Custom'&&candleCustomRange)loadCandlestickChart('Custom',candleCustomRange);else loadCandlestickChart(candleRange);
  document.getElementById('peerSubtitle').textContent='Identifying industry classification…';document.getElementById('industryPeers').innerHTML='<div class="peer-status">Finding listed companies in the same industry…</div>';drawCompare();
  loadLatestQuote();loadPeersForSelected(id);loadCompanyFundamentals(id);renderRecentCompanies();const assistantBox=document.getElementById('assistantResponse');if(assistantBox){assistantBox.dataset.hasAnswer='';assistantBox.innerHTML='<div class="assistant-response-empty"><strong>Company context changed.</strong><span>Ask a new question to analyse the newly selected company.</span></div>';}renderAssistantWelcome();
- if(document.getElementById('page-signals').classList.contains('active')){if(researchCache[id]?.news?.period===selectedNewsPeriod)renderResearchFromCache();loadResearchForSelected(true);}else if(researchCache[id]&&researchCache[id].news?.period===selectedNewsPeriod&&Date.now()-(researchLastLoaded[id]||0)<5*60*1000)renderResearchFromCache();
+ const activePage=document.querySelector('.page.active')?.id;if(activePage==='page-signals')loadResearchForSelected(true);else if(activePage==='page-news')loadNewsForSelected(true);else if(researchCache[id]?.tech)renderResearchFromCache();
 }
 function renderRecentCompanies(){const el=document.getElementById('recentCompanies');if(!el)return;const recent=[...companyOrder].reverse().slice(0,12);el.innerHTML=recent.map(id=>companies[id]?sideButton(id):'').join('')||'<div class="empty-state" style="background:transparent;color:#aab1bc;border:0;padding:8px">Search a company to start.</div>';}
 function companyYahooSymbol(id){const c=companies[id];return c?.yahooSymbol||`${c?.symbol||''}.${c?.exchange==='BSE'?'BO':'NS'}`;}
@@ -2851,7 +2861,35 @@ function fundamentalScore(c){let score=0,reasons=[],checks=[];const add=(label,v
  return {score:Math.min(35,score),reasons,checks,complete:checks.every(x=>x[1]!=='Not reported')};}
 function newsScore(items){const now=Date.now()/1000;const recent=items.filter(n=>(!n.scope||n.scope==='stock')&&n.time&&n.time<=now+3600&&now-n.time<=30*86400);const sentiments=recent.map(n=>sentimentOf(n.title));const pos=sentiments.filter(x=>x==='positive').length,neg=sentiments.filter(x=>x==='negative').length;let score=12.5;if(pos>neg)score=Math.min(25,12.5+(pos-neg)*3);if(neg>pos)score=Math.max(0,12.5-(neg-pos)*4);return {score,pos,neg,neutral:sentiments.length-pos-neg,count:recent.length};}
 function stanceFor(total,t,f,n,newsLoaded){const bearish=t.last.close<t.ema20&&t.ema20<t.ema50&&f.score<16&&n.neg>n.pos;if(total>=75&&t.last.close>t.ema50&&f.score>=18&&f.complete&&newsLoaded&&n.neg<2)return {label:'BUY CANDIDATE',kind:'buy',summary:'Positive screening conditions. Wait for a planned entry and confirm risk/reward before acting.'};if(total>=58)return {label:'HOLD / WATCH',kind:'hold',summary:'Mixed or moderately constructive evidence. Wait for clearer confirmation rather than chasing price.'};if(bearish&&total<40)return {label:'REDUCE / REVIEW RISK',kind:'sell',summary:'Several bearish checks are aligned. Review an existing position, stop-loss and portfolio risk; this is not an automatic sell instruction.'};return {label:'AVOID FRESH ENTRY',kind:'avoid',summary:'The combined screen does not show enough confirmation for a fresh position.'};}
-function renderResearchFromCache(){const id=selected,data=researchCache[id];if(!data)return;renderNews(data.news);if(data.tech)renderSignal(data.tech,data.fund,data.news,data.newsLoaded);}
+let newsPageRequestToken=0;
+async function loadNewsForSelected(force=false){
+ if(!selected)return;
+ const id=selected,c=companies[id],old=researchCache[id]||{},cached=old.news;
+ const subtitle=document.getElementById('newsPageSubtitle');
+ const feed=document.getElementById('newsFeed');
+ const status=document.getElementById('newsFeedStatus');
+ if(subtitle)subtitle.textContent=`Headlines for ${c.brand||c.name} · ${c.exchange||'NSE'}:${c.symbol} · Company, industry, peers and market`;
+ if(!force&&cached&&cached.period===selectedNewsPeriod&&Date.now()-Number(cached.loadedAt||0)<5*60*1000){
+  renderNews(cached);return;
+ }
+ const token=++newsPageRequestToken;
+ if(status)status.textContent=`Searching latest headlines for ${c.brand||c.name}…`;
+ if(feed)feed.innerHTML='<div class="empty-state"><strong>Updating headlines…</strong>Checking company, industry, peer and market news sources.</div>';
+ try{
+  const news=await loadCompanyNews(id,selectedNewsPeriod);
+  if(token!==newsPageRequestToken||id!==selected)return;
+  const now=Date.now()/1000;
+  const recentStock=(news.items||[]).some(n=>n.scope==='stock'&&n.time&&now-n.time<=30*86400);
+  researchCache[id]={...old,news,newsLoaded:recentStock};
+  renderNews(news);
+  if(subtitle)subtitle.textContent=`${c.brand||c.name} · ${(news.items||[]).length} headlines returned · checked ${new Date(news.loadedAt||Date.now()).toLocaleTimeString('en-IN')}`;
+ }catch(err){
+  if(token!==newsPageRequestToken||id!==selected)return;
+  renderNews({items:[],sources:[],errors:[err?.message||'News providers are unavailable']});
+  if(subtitle)subtitle.textContent=`${c.brand||c.name} · News provider unavailable`;
+ }
+}
+function renderResearchFromCache(){const id=selected,data=researchCache[id];if(!data)return;if(data.tech)renderSignal(data.tech,data.fund,data.news||{items:[]},data.newsLoaded);}
 function renderNews(news){
  const all=news?.items||[];const feed=document.getElementById('newsFeed');if(!feed)return;
  const now=Date.now()/1000;const days=selectedNewsPeriod==='1d'?1:selectedNewsPeriod==='7d'?7:selectedNewsPeriod==='30d'?30:selectedNewsPeriod==='1y'?365:selectedNewsPeriod==='3y'?1095:null;const cutoff=days?now-days*86400:0;
@@ -2893,12 +2931,26 @@ async function loadResearchForSelected(force=false){const id=selected,token=++re
  const symbol=companyYahooSymbol(id);const newsPromise=loadCompanyNews(id,selectedNewsPeriod);const techPromise=fetchYahooChart(symbol,{range:'2y',interval:'1d'}).then(buildTechnical);const benchmarkPromise=fetchYahooChart('^NSEI',{range:'2y',interval:'1d'});const [newsResult,techResult,betaResult]=await Promise.allSettled([newsPromise,techPromise,benchmarkPromise]);if(token!==researchRequestToken||id!==selected)return;const news=newsResult.status==='fulfilled'?newsResult.value:{items:[],errors:[newsResult.reason?.message||'News unavailable']};const tech=techResult.status==='fulfilled'?techResult.value:null;if(tech){tech.beta=betaResult.status==='fulfilled'?calcBeta(tech.bars,betaResult.value):{value:null,observations:0,window:'Up to 1 year',benchmark:'NIFTY 50'};}const fund=fundamentalScore(c);researchCache[id]={news,tech,fund,newsLoaded:newsResult.status==='fulfilled'&&!!news.hasRecentStock};researchLastLoaded[id]=Date.now();renderNews(news);if(tech){renderSignal(tech,fund,news,researchCache[id].newsLoaded); }else{document.getElementById('signalBadge').className='signal-badge avoid';document.getElementById('signalBadge').textContent='INSUFFICIENT MARKET DATA';document.getElementById('signalScore').innerHTML='—<span style="font-size:12px;color:var(--muted);font-weight:600"> / 100</span>';document.getElementById('signalSummary').textContent=techResult.reason?.message||'Daily price history could not be loaded. No technical recommendation is generated.';document.getElementById('technicalStatus').textContent='Unavailable';document.getElementById('technicalKpis').innerHTML='<div class="empty-state" style="grid-column:1/-1"><strong>Technical indicators unavailable</strong>Try again later or check the source history directly.</div>';document.getElementById('technicalTable').innerHTML='';document.getElementById('priceLevels').innerHTML='<div class="empty-state" style="grid-column:1/-1"><strong>Price levels unavailable</strong>Insufficient daily price history.</div>';document.getElementById('epTechAsOf').textContent='Technical feed unavailable';document.getElementById('epTechCompany').textContent=companies[selected]?.brand||companies[selected]?.name||'Selected stock';document.getElementById('epTechSymbol').textContent='Waiting for a usable daily OHLC history';document.getElementById('epTechPrice').textContent='—';document.getElementById('epTechChange').textContent='Price data unavailable';document.getElementById('epPivotLevels').innerHTML='<div class="ep-level-placeholder">Support and resistance cannot be calculated until daily price history is available.</div>';document.getElementById('epMovingAverages').innerHTML='<div class="ep-ma-empty">Moving averages are unavailable because daily price history did not load.</div>';epDeliveryEmpty('Delivery history cannot be displayed until a selected stock and valid market data are available.');document.getElementById('fundamentalChecks').innerHTML=smallTable(['Metric','Latest reading','Score contribution'],fund.checks);}
  const info=[];if(newsResult.status==='rejected')info.push('news feed unavailable');if(techResult.status==='rejected')info.push('technical feed unavailable');document.getElementById('researchStatus').textContent=`${c.brand} · ${info.length?info.join(' · '):`${news.items.length} news headlines, ${tech.bars.length} daily candles loaded`} · updated ${new Date().toLocaleTimeString('en-IN')}`;}
 function initResearch(){
- document.getElementById('refreshResearchBtn').addEventListener('click',()=>loadResearchForSelected(true));
- document.getElementById('refreshNewsFeed').addEventListener('click',async()=>{if(!selected)return;const btn=document.getElementById('refreshNewsFeed');btn.disabled=true;btn.textContent='Loading…';try{const news=await loadCompanyNews(selected,selectedNewsPeriod);const old=researchCache[selected]||{};const now=Date.now()/1000;const recentStock=(news.items||[]).some(n=>n.scope==='stock'&&n.time&&now-n.time<=30*86400);researchCache[selected]={...old,news,newsLoaded:recentStock};researchLastLoaded[selected]=Date.now();renderNews(news);if(old.tech)renderSignal(old.tech,old.fund||fundamentalScore(companies[selected]),news,recentStock);document.getElementById('researchStatus').textContent=`${companies[selected].brand} · ${news.items.length} news headlines · updated ${new Date().toLocaleTimeString('en-IN')}`;}catch(e){document.getElementById('newsFeedStatus').textContent='News refresh failed: '+(e.message||'unknown error');}finally{btn.disabled=false;btn.textContent='↻ Refresh news';}});
- document.querySelectorAll('[data-news-scope]').forEach(btn=>btn.addEventListener('click',()=>{selectedNewsScope=btn.dataset.newsScope;document.querySelectorAll('[data-news-scope]').forEach(b=>b.classList.toggle('active',b===btn));const data=researchCache[selected];if(data?.news)renderNews(data.news);}));
- document.getElementById('newsPeriodSelect').addEventListener('change',async e=>{selectedNewsPeriod=e.target.value;if(!selected)return;const data=researchCache[selected];if(data?.news&&data.news.period===selectedNewsPeriod){renderNews(data.news);return;}const btn=document.getElementById('refreshNewsFeed');btn.disabled=true;btn.textContent='Loading…';document.getElementById('newsFeedStatus').textContent='Retrieving headlines for the selected historical period…';try{const news=await loadCompanyNews(selected,selectedNewsPeriod);const old=researchCache[selected]||{};const now=Date.now()/1000;const recentStock=news.items.some(n=>n.scope==='stock'&&n.time&&now-n.time<=30*86400);researchCache[selected]={...old,news,newsLoaded:recentStock};researchLastLoaded[selected]=Date.now();renderNews(news);if(old.tech)renderSignal(old.tech,old.fund||fundamentalScore(companies[selected]),news,recentStock);}catch(err){document.getElementById('newsFeedStatus').textContent='Could not load the selected period: '+(err.message||'news provider unavailable');}finally{btn.disabled=false;btn.textContent='↻ Refresh news';}});
-document.getElementById('previewPaperOrderBtn').addEventListener('click',previewPaperOrder);document.getElementById('paperSide').addEventListener('change',()=>{const d=researchCache[selected];if(d?.tech){document.getElementById('paperStop').value='';document.getElementById('paperTarget').value='';populatePaperDefaults(d.tech);}});['paperQty','paperEntry','paperStop','paperTarget','paperRiskBudget','paperOrderType'].forEach(id=>document.getElementById(id).addEventListener('change',previewPaperOrder));document.getElementById('researchStatus').textContent='Open this tab to load news and technical indicators. Automatic refresh follows the selected market session and provider availability.';}
-
+ document.getElementById('refreshResearchBtn')?.addEventListener('click',()=>loadResearchForSelected(true));
+ document.getElementById('refreshNewsFeed')?.addEventListener('click',()=>loadNewsForSelected(true));
+ document.querySelectorAll('[data-news-scope]').forEach(btn=>btn.addEventListener('click',()=>{
+  selectedNewsScope=btn.dataset.newsScope;
+  document.querySelectorAll('[data-news-scope]').forEach(b=>{const active=b===btn;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active?'true':'false');});
+  const data=researchCache[selected];
+  if(data?.news)renderNews(data.news);else loadNewsForSelected(true);
+ }));
+ document.getElementById('newsPeriodSelect')?.addEventListener('change',async e=>{
+  selectedNewsPeriod=e.target.value;
+  if(selected)await loadNewsForSelected(true);
+ });
+ document.getElementById('previewPaperOrderBtn').addEventListener('click',previewPaperOrder);
+ document.getElementById('paperSide').addEventListener('change',()=>{
+  const d=researchCache[selected];
+  if(d?.tech){document.getElementById('paperStop').value='';document.getElementById('paperTarget').value='';populatePaperDefaults(d.tech);}
+ });
+ ['paperQty','paperEntry','paperStop','paperTarget','paperRiskBudget','paperOrderType'].forEach(id=>document.getElementById(id).addEventListener('change',previewPaperOrder));
+ document.getElementById('researchStatus').textContent='Technical analysis uses daily price history. Latest company, industry and market headlines are in the separate News section.';
+}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='indexUniverseSearch')renderIndexUniverse();});
 document.addEventListener('keydown',e=>{const tile=e.target.closest?.('.index-market-link');if(tile&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tile.click();}});
 document.addEventListener('click',e=>{const marketTile=e.target.closest('.index-market-link');if(marketTile){const key=marketTile.dataset.market==='sensex'?'sensex30':marketTile.dataset.market==='bank'?'banknifty':'nifty50';openIndexUniverseView(key);}let idxTab=e.target.closest('[data-index-select]');if(idxTab){activeIndexUniverse=idxTab.dataset.indexSelect;const search=document.getElementById('indexUniverseSearch');if(search)search.value='';renderIndexUniverse();loadIndexPulse(false);}let idxCompany=e.target.closest('[data-index-company]');if(idxCompany)openIndexCompany(idxCompany.dataset.indexCompany,idxCompany.dataset.indexName);let btn=e.target.closest('[data-company]');if(btn)selectCompany(btn.dataset.company);let peer=e.target.closest('[data-compare-company]');if(peer){compareSelected=compareSelected.filter(x=>x!==peer.dataset.compareCompany);drawCompare();}let peerOpen=e.target.closest('[data-peer-open]');if(peerOpen){const rec=industryPeerRecords[Number(peerOpen.dataset.peerOpen)];if(rec){const id=addStockRecord(rec);selectCompany(id);document.getElementById('companySearch').value=rec.name||rec.shortname||rec.symbol;}}let go=e.target.closest('[data-goto]');if(go)activatePage(go.dataset.goto);let tab=e.target.closest('.tab');if(tab)activatePage(tab.dataset.page)});
@@ -3494,7 +3546,7 @@ function initSimulators(){
 
 let dashboardAutoRefreshEnabled=true;
 let dashboardAutoRefreshTimer=null;
-const dashboardAutoRefreshClock={quote:0,overviewChart:0,research:0,index:0,fundamentals:0,delivery:0,mutualFunds:0,peers:0,market:0};
+const dashboardAutoRefreshClock={quote:0,overviewChart:0,research:0,news:0,index:0,fundamentals:0,delivery:0,mutualFunds:0,peers:0,market:0};
 let dashboardFundamentalRefreshBusy=false;
 function setDashboardAutoRefreshEnabled(enabled){
  dashboardAutoRefreshEnabled=!!enabled;
@@ -3520,6 +3572,9 @@ async function runDashboardAutoRefresh(force=false){
  if(page==='signals'&&(force||now-dashboardAutoRefreshClock.research>=researchInterval)){
   dashboardAutoRefreshClock.research=now;
   loadResearchForSelected(true);
+ }
+ if(page==='news'&&(force||now-dashboardAutoRefreshClock.news>=10*60*1000)){
+  dashboardAutoRefreshClock.news=now;loadNewsForSelected(true);
  }
  // NSE deliverable-quantity files are session-end data, not streaming intraday data.
  if(page==='signals'&&researchCache[id]?.tech&&(force||now-dashboardAutoRefreshClock.delivery>=60*60*1000)){
@@ -3580,8 +3635,10 @@ async function refreshCurrentPageData(){
   }else if(page==='competitors'){
    await loadLatestQuote();await loadPeersForSelected(selected,true);await loadPeerFundamentalsForComparison(true);
    message='Industry peers and comparison refreshed';
+  }else if(page==='news'){
+   await loadNewsForSelected(true);message='Latest company and market news refreshed';
   }else if(page==='signals'){
-   await loadResearchForSelected(true);message='Technical indicators and news refreshed';
+   await loadResearchForSelected(true);message='Technical indicators refreshed';
   }else if(page==='ipo'){
    renderUpcomingIpos();renderRecentIpos();
    const stamp=document.getElementById('ipoDataStamp');if(stamp)stamp.textContent='IPO calendar snapshot reviewed 29 November 2026. This page refresh rerenders the embedded snapshot; issue dates, RHP links and analysis should be checked against the live SEBI / exchange sources linked above.';
