@@ -1472,7 +1472,8 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
       <button class="tab" role="tab" aria-selected="false" data-page="financials">Financials</button>
       <button class="tab" role="tab" aria-selected="false" data-page="ownership">Shareholding</button>
       <button class="tab" role="tab" aria-selected="false" data-page="competitors">Compare</button>
-      <button class="tab" role="tab" aria-selected="false" data-page="signals">News &amp; technicals</button>
+      <button class="tab" role="tab" aria-selected="false" data-page="news">News</button>
+      <button class="tab" role="tab" aria-selected="false" data-page="signals">Technical analysis</button>
       <button class="tab" role="tab" aria-selected="false" data-page="profile">Company profile</button>
       <span class="tab-divider" aria-hidden="true"></span>
       <button class="tab" role="tab" aria-selected="false" data-page="ipo">IPOs</button>
@@ -1605,10 +1606,47 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
       <div class="grid two-col" style="margin-top:14px"><div class="card"><div class="card-head"><div><div class="card-title">Latest reported quarterly revenue</div><div class="card-sub">₹ crore · each company’s latest period is shown in the comparison table</div></div></div><div id="revenueCompare"></div></div><div class="card"><div class="card-head"><div><div class="card-title">Latest reported quarterly PAT</div><div class="card-sub">₹ crore · each company’s latest period is shown in the comparison table</div></div></div><div id="patCompare"></div></div></div>
     </section>
 
+    <section class="page" id="page-news">
+      <div class="module-heading">
+        <div><div class="eyebrow">COMPANY &amp; MARKET UPDATES</div><h2>Latest news</h2><div class="card-sub" id="newsPageSubtitle">Recent headlines for the selected company, its industry, peers and the wider market.</div></div>
+        <span class="tiny-tag" id="newsCoverageTag">Not loaded</span>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><div class="card-title">News feed</div><div class="card-sub">Select a company in the search bar to update the news below. Headlines link to their original publishers.</div></div><span class="tiny-tag">Updated from public feeds</span></div>
+        <div class="news-controlbar">
+          <div class="news-scope-tabs" role="group" aria-label="News category">
+            <button type="button" class="active" data-news-scope="all">All topics</button>
+            <button type="button" data-news-scope="stock">This stock</button>
+            <button type="button" data-news-scope="industry">Industry</button>
+            <button type="button" data-news-scope="peers">Peer companies</button>
+            <button type="button" data-news-scope="market">Market</button>
+          </div>
+          <div class="news-period-tools">
+            <select id="newsPeriodSelect" class="news-period-select" aria-label="News date range">
+              <option value="1d">Past 24 hours</option>
+              <option value="7d">Past 7 days</option>
+              <option value="30d" selected>Past 30 days</option>
+              <option value="1y">Past 1 year</option>
+              <option value="3y">Past 3 years</option>
+              <option value="all">All available</option>
+            </select>
+            <button type="button" id="refreshNewsFeed" class="news-refresh-btn">↻ Refresh news</button>
+          </div>
+        </div>
+        <div id="newsFeedStatus" class="news-feed-status" role="status" aria-live="polite">News sources have not been contacted yet.</div>
+        <div id="newsFeed"><div class="empty-state"><strong>News has not loaded</strong>Open this section to retrieve current and historical headlines.</div></div>
+        <div class="price-action-row" style="margin-top:12px">
+          <a id="companyNewsSearch" class="source-link" href="https://news.google.com/" target="_blank" rel="noopener">Open broader news search ↗</a>
+          <a id="companyExchangeNews" class="source-link" href="https://www.nseindia.com/companies-listing/corporate-filings-announcements" target="_blank" rel="noopener">NSE announcements ↗</a>
+        </div>
+        <div class="metric-note">Headlines are syndicated results from public feeds; availability and publication timestamps depend on publishers and aggregators. “All available” is not a complete archive. Sentiment labels are basic keyword classifications, not investment advice or fact-checks.</div>
+      </div>
+    </section>
+
     <section class="page" id="page-signals">
       <div class="research-toolbar">
-        <div><div class="section-title" style="margin:0">News, technical levels & research signals</div><div class="research-status" id="researchStatus">Waiting for live price history and news feeds…</div></div>
-        <button type="button" class="research-btn" id="refreshResearchBtn">Refresh news & analysis</button>
+        <div><div class="section-title" style="margin:0">Technical analysis</div><div class="research-status" id="researchStatus">Waiting for daily price history and technical indicators…</div></div>
+        <button type="button" class="research-btn" id="refreshResearchBtn">↻ Refresh technicals</button>
       </div>
       <section class="ep-tech-terminal" id="epTechnicalTerminal" aria-label="Technical analysis terminal">
         <div class="ep-tech-head">
@@ -1693,7 +1731,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 
       <div class="signal-panel">
         <div class="card">
-          <div class="card-head"><div><div class="card-title">Research stance</div><div class="card-sub">Rules-based screen combining price trend, selected financial metrics and recent headlines</div></div><span class="tiny-tag" id="signalConfidence">Confidence: pending</span></div>
+          <div class="card-head"><div><div class="card-title">Research stance</div><div class="card-sub">Rules-based screen combining price trend and selected financial metrics. News headlines are shown separately in News.</div></div><span class="tiny-tag" id="signalConfidence">Confidence: pending</span></div>
           <div id="signalBadge" class="signal-badge">ANALYSIS PENDING</div>
           <div class="signal-score" id="signalScore">—<span style="font-size:12px;color:var(--muted);font-weight:600"> / 100</span></div>
           <div class="score-track"><div class="score-fill" id="signalScoreFill"></div></div>
@@ -1715,34 +1753,10 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
         <div class="table-wrap" id="technicalTable"></div>
         <p class="metric-note">EMA is the exponential moving average. RSI uses Wilder’s 14-session method. MACD is calculated as EMA 12 minus EMA 26, with a 9-session signal EMA and histogram (MACD minus signal). Beta is calculated from daily stock returns against NIFTY 50 over up to 252 paired sessions; at least 60 paired observations are required. Beta measures historical market sensitivity, not direction or expected return. ATR estimates recent price range/volatility. The dashboard uses closing prices and daily OHLCV data; values update when the data provider publishes new candles. Indicator values are estimates from the selected provider feed and may be delayed or unavailable.</p>
       </div>
-      <div class="grid two-col" style="margin-top:14px">
-        <div class="card">
-          <div class="card-head"><div><div class="card-title">Latest stock news</div><div class="card-sub">Headlines related to the selected company</div></div><span class="tiny-tag" id="newsCoverageTag">Not loaded</span></div>
-          <div class="news-controlbar">
-            <div class="news-scope-tabs" role="group" aria-label="News category">
-              <button type="button" class="active" data-news-scope="all">All topics</button>
-              <button type="button" data-news-scope="stock">This stock</button>
-              <button type="button" data-news-scope="industry">Industry</button>
-              <button type="button" data-news-scope="peers">Peer companies</button>
-              <button type="button" data-news-scope="market">Market</button>
-            </div>
-            <div class="news-period-tools">
-              <select id="newsPeriodSelect" class="news-period-select" aria-label="News date range">
-                <option value="1d">Past 24 hours</option><option value="7d">Past 7 days</option><option value="30d" selected>Past 30 days</option><option value="1y">Past 1 year</option><option value="3y">Past 3 years</option><option value="all">All available</option>
-              </select>
-              <button type="button" id="refreshNewsFeed" class="news-refresh-btn">↻ Refresh news</button>
-            </div>
-          </div>
-          <div id="newsFeedStatus" class="news-feed-status" role="status" aria-live="polite">News sources have not been contacted yet.</div>
-          <div id="newsFeed"><div class="empty-state"><strong>News has not loaded</strong>Open the News &amp; signals tab to retrieve recent and historical headlines.</div></div>
-          <div class="price-action-row" style="margin-top:10px"><a id="companyNewsSearch" class="source-link" href="https://news.google.com/" target="_blank" rel="noopener">Open broader news search ↗</a><a id="companyExchangeNews" class="source-link" href="https://www.nseindia.com/companies-listing/corporate-filings-announcements" target="_blank" rel="noopener">NSE announcements ↗</a></div>
-          <div class="metric-note">Headlines are syndicated feed results, and historical coverage depends on what publishers and aggregators still index; “All available” is not a complete archive. Sentiment is a basic keyword screen, not a full reading of the article or a fact-check.</div>
-        </div>
-        <div class="card">
-          <div class="card-head"><div><div class="card-title">Financial quality checks</div><div class="card-sub">Selected company's reported financial metrics already in this dashboard</div></div><span class="tiny-tag">Latest loaded data</span></div>
-          <div id="fundamentalChecks"><div class="empty-state"><strong>Financial checks pending</strong>Company financial indicators will be displayed here.</div></div>
-          <div class="metric-note">Quarterly growth and ROE are taken from the dashboard's loaded company data. Missing fields are marked Not reported; metrics that do not apply to a business model are separately identified rather than estimated.</div>
-        </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card-head"><div><div class="card-title">Financial quality checks</div><div class="card-sub">Selected company's reported financial metrics already in this dashboard</div></div><span class="tiny-tag">Latest loaded data</span></div>
+        <div id="fundamentalChecks"><div class="empty-state"><strong>Financial checks pending</strong>Company financial indicators will be displayed here.</div></div>
+        <div class="metric-note">Quarterly growth and ROE are taken from the dashboard's loaded company data. Missing fields are marked Not reported; metrics that do not apply to a business model are separately identified rather than estimated.</div>
       </div>
       <div class="card" style="margin-top:14px">
         <div class="card-head"><div><div class="card-title">Paper-trade order planner</div><div class="card-sub">Preview a hypothetical buy/sell order with risk, stop-loss and target levels</div></div><span class="tiny-tag">Simulation only</span></div>
