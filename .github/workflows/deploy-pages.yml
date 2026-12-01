@@ -54,17 +54,16 @@ jobs:
 
           if (/\bGC=F\b|\bSI=F\b/.test(html)) throw new Error('Old COMEX metal symbols remain in the dashboard');
 
-          const tickerScript = html.match(/<script\b[^>]*src=["']https:\/\/s3\.tradingview\.com\/external-embedding\/embed-widget-ticker-tape\.js["'][^>]*>([\s\S]*?)<\/script>/i);
-          if (!tickerScript) throw new Error('MCX TradingView ticker widget is missing');
-          const tickerConfig = JSON.parse(tickerScript[1].trim());
-          const mcxSymbols = new Set((tickerConfig.symbols || []).map(item => item.proName));
-          if (!mcxSymbols.has('MCX:GOLD1!') || !mcxSymbols.has('MCX:SILVER1!')) {
-            throw new Error('MCX gold/silver continuous futures symbols are missing');
+          if (html.includes('embed-widget-ticker-tape.js') || html.includes('MCX:GOLD1!') || html.includes('MCX:SILVER1!')) {
+            throw new Error('A registered-user-only TradingView MCX embed must not be used in the public dashboard');
           }
-          if ((tickerConfig.symbols || []).some(item => !item.description)) {
-            throw new Error('Each TradingView ticker symbol must have a description');
+          if (!html.includes('https://www.mcxindia.com/en/market-data/market-watch')) {
+            throw new Error('Official MCX Market Watch links are missing');
           }
-          console.log('Checked unique DOM IDs, element references and MCX ticker configuration.');
+          if (!html.includes('FUTCOM GOLD') || !html.includes('FUTCOM SILVER')) {
+            throw new Error('MCX Gold/Silver contract guidance is missing');
+          }
+          console.log('Checked public MCX quote links and confirmed the restricted TradingView embed is removed.');
 
           if (html.includes('embed-widget-ticker-tape.js') || html.includes('MCX:GOLD1!') || html.includes('MCX:SILVER1!')) {
             throw new Error('A registered-user-only TradingView MCX embed must not be used in the public dashboard');
