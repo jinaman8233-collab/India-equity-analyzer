@@ -65,6 +65,17 @@ jobs:
             throw new Error('Each TradingView ticker symbol must have a description');
           }
           console.log('Checked unique DOM IDs, element references and MCX ticker configuration.');
+
+          if (html.includes('embed-widget-ticker-tape.js') || html.includes('MCX:GOLD1!') || html.includes('MCX:SILVER1!')) {
+            throw new Error('A registered-user-only TradingView MCX embed must not be used in the public dashboard');
+          }
+          if (!html.includes('https://www.mcxindia.com/en/market-data/market-watch')) {
+            throw new Error('Official MCX Market Watch links are missing');
+          }
+          if (!html.includes('FUTCOM GOLD') || !html.includes('FUTCOM SILVER')) {
+            throw new Error('MCX Gold/Silver contract guidance is missing');
+          }
+          console.log('Checked public MCX quote links and confirmed the restricted TradingView embed is removed.');
           if (!html.includes("calendarSupported=obj.year==='2026'")) {
             throw new Error('Paper trading must fail closed when an unconfigured NSE calendar year is active');
           }
