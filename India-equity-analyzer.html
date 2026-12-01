@@ -1242,10 +1242,13 @@ body{background:#f7f9fa;color:#18242f;font-family:Inter,"Segoe UI",Arial,sans-se
 .market-mcx-heading{display:flex;flex-direction:column;gap:3px;min-width:0}
 .market-mcx-heading strong{font-size:9px;letter-spacing:.09em;color:#73818e}
 .market-mcx-heading span{font-size:9px;color:#98a3ac;line-height:1.35}
-.market-mcx-widget{min-width:0;overflow:hidden;min-height:42px}
-.market-mcx-widget .tradingview-widget-container{width:100%;min-width:0}
-.market-mcx-widget .tradingview-widget-container__widget{width:100%;min-height:42px}
-@media(max-width:850px){.market-mcx-row{grid-template-columns:1fr;gap:5px}.market-mcx-widget{min-height:45px}}
+.market-mcx-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;min-width:0}
+.market-mcx-card{display:flex;flex-direction:column;gap:4px;min-width:0;padding:9px 12px;border:1px solid #edf0f2;border-radius:9px;background:#fbfcfd;text-decoration:none;color:#243343;transition:border-color .15s,background .15s}
+.market-mcx-card:hover{border-color:#b9d7c8;background:#f6fbf8}
+.market-mcx-symbol{font-size:8px;font-weight:800;letter-spacing:.08em;color:#84919d}
+.market-mcx-card strong{font-size:14px;line-height:1.2;color:#1d2a36}
+.market-mcx-action{font-size:9px;font-weight:700;color:#187a50}
+@media(max-width:850px){.market-mcx-row{grid-template-columns:1fr;gap:7px}.market-mcx-cards{grid-template-columns:1fr}}
 .market-ticker-item .ticker-symbol{font-size:8px;font-weight:800;letter-spacing:.08em;color:#84919d}
 .market-ticker-item strong{font-size:16px;line-height:1.18;letter-spacing:-.02em;font-weight:800;color:#1d2a36;overflow-wrap:anywhere}
 .market-ticker-item .ticker-move{font-size:9px;font-weight:750;line-height:1.3}
@@ -1608,28 +1611,22 @@ input,select,textarea{border-radius:5px!important}
       </div>
     </div>
   </div>
-  <div class="market-mcx-row" aria-label="MCX bullion futures prices">
+  <div class="market-mcx-row" aria-label="Official MCX gold and silver futures quote links">
     <div class="market-mcx-heading">
       <strong>MCX BULLION FUTURES</strong>
-      <span>Near-month continuous contracts · Gold ₹/10 g · Silver ₹/kg</span>
+      <span>Official exchange quotes · LTP, expiry, day range and volume</span>
     </div>
-    <div class="market-mcx-widget">
-      <div class="tradingview-widget-container">
-        <div class="tradingview-widget-container__widget"></div>
-        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
-        {
-          "symbols": [
-            {"proName": "MCX:GOLD1!", "description": "MCX Gold · ₹/10 g"},
-            {"proName": "MCX:SILVER1!", "description": "MCX Silver · ₹/kg"}
-          ],
-          "showSymbolLogo": false,
-          "isTransparent": true,
-          "displayMode": "regular",
-          "colorTheme": "light",
-          "locale": "en"
-        }
-        </script>
-      </div>
+    <div class="market-mcx-cards">
+      <a class="market-mcx-card" href="https://www.mcxindia.com/en/market-data/market-watch" target="_blank" rel="noopener">
+        <span class="market-mcx-symbol">MCX GOLD FUTURES</span>
+        <strong>Gold · ₹ / 10 g</strong>
+        <span class="market-mcx-action">View latest MCX quote ↗</span>
+      </a>
+      <a class="market-mcx-card" href="https://www.mcxindia.com/en/market-data/market-watch" target="_blank" rel="noopener">
+        <span class="market-mcx-symbol">MCX SILVER FUTURES</span>
+        <strong>Silver · ₹ / kg</strong>
+        <span class="market-mcx-action">View latest MCX quote ↗</span>
+      </a>
     </div>
   </div>
   <div class="market-strip-bottom">
@@ -1642,7 +1639,7 @@ input,select,textarea{border-radius:5px!important}
     </div>
     <details class="market-data-note">
       <summary>Data sources &amp; delays</summary>
-      <p>Index quotes use Yahoo Finance and may be delayed. Gold and silver are shown from TradingView’s continuous near-month MCX futures symbols, not international metal futures or retail bullion rates. MCX Gold is quoted per 10 grams and MCX Silver per kilogram. TradingView quote availability and delay depend on its market-data entitlements; MCX data may require a TradingView account. If the embedded feed is unavailable, use the official MCX Market Watch link. Sources: <a href="https://finance.yahoo.com/quote/%5ENSEI/" target="_blank" rel="noopener">NIFTY 50</a>, <a href="https://finance.yahoo.com/quote/%5EBSESN/" target="_blank" rel="noopener">SENSEX</a>, <a href="https://finance.yahoo.com/quote/%5ENSEBANK/" target="_blank" rel="noopener">BANK NIFTY</a>, <a href="https://www.tradingview.com/symbols/MCX-GOLD1%21/" target="_blank" rel="noopener">MCX Gold futures</a>, <a href="https://www.tradingview.com/symbols/MCX-SILVER1%21/" target="_blank" rel="noopener">MCX Silver futures</a>, <a href="https://www.mcxindia.com/" target="_blank" rel="noopener">Official MCX</a>.</p>
+      <p>Index quotes use Yahoo Finance and may be delayed. Gold and silver are MCX futures, not COMEX or retail bullion prices. These cards open the official MCX Market Watch for contract-level LTP, expiry, day range and volume; select the FUTCOM GOLD or FUTCOM SILVER row. Directly displaying exchange prices inside a public website requires an MCX-authorised delayed-data feed or authorised vendor arrangement. Sources: <a href="https://finance.yahoo.com/quote/%5ENSEI/" target="_blank" rel="noopener">NIFTY 50</a>, <a href="https://finance.yahoo.com/quote/%5EBSESN/" target="_blank" rel="noopener">SENSEX</a>, <a href="https://finance.yahoo.com/quote/%5ENSEBANK/" target="_blank" rel="noopener">BANK NIFTY</a>, <a href="https://www.mcxindia.com/en/market-data/market-watch" target="_blank" rel="noopener">Official MCX Market Watch</a>, <a href="https://www.mcxindia.com/technology/datafeed" target="_blank" rel="noopener">MCX data-feed information</a>.</p>
     </details>
   </div>
 </section>
@@ -4063,7 +4060,7 @@ function assistantMetrics(items){return `<div class="assistant-answer-metrics">$
 function runAssistantAnalysis(query,companyId=selected){
  const q=String(query||'overview').toLowerCase();
  if(/\b(nifty|sensex|bank\s*nifty|gold|silver|market pulse|market indices|stock market today|indices)\b/.test(q)){
-  return `<h3 class="assistant-answer-title">Market pulse</h3>${assistantSection('Dashboard market cards','<p>The latest available NIFTY 50, SENSEX and BANK NIFTY index quotes are shown in the Market Pulse cards at the top of this dashboard. Gold and silver are displayed separately using TradingView’s continuous near-month MCX futures symbols: MCX:GOLD1! (₹ per 10 grams) and MCX:SILVER1! (₹ per kilogram). These are exchange futures quotes, not international spot prices or retail bullion rates; TradingView’s data delay and availability depend on market-data entitlements.</p>')}${assistantSection('Open instrument sources','<div class="assistant-source-links"><a href="https://finance.yahoo.com/quote/%5ENSEI/" target="_blank" rel="noopener">NIFTY 50 ↗</a><a href="https://finance.yahoo.com/quote/%5EBSESN/" target="_blank" rel="noopener">SENSEX ↗</a><a href="https://finance.yahoo.com/quote/%5ENSEBANK/" target="_blank" rel="noopener">BANK NIFTY ↗</a><a href="https://www.tradingview.com/symbols/MCX-GOLD1%21/" target="_blank" rel="noopener">MCX Gold Futures ↗</a><a href="https://www.tradingview.com/symbols/MCX-SILVER1%21/" target="_blank" rel="noopener">MCX Silver Futures ↗</a><a href="https://www.mcxindia.com/" target="_blank" rel="noopener">Official MCX ↗</a></div>')}`;
+  return `<h3 class="assistant-answer-title">Market pulse</h3>${assistantSection('Dashboard market cards','<p>The latest available NIFTY 50, SENSEX and BANK NIFTY index quotes are shown in the Market Pulse cards at the top of this dashboard. The MCX Gold and Silver cards open the official MCX Market Watch, where the current FUTCOM contract LTP, expiry, day range and volume are published. Gold is quoted per 10 grams and Silver per kilogram. This static public dashboard does not mirror exchange prices because that requires an authorised MCX delayed-data feed or authorised vendor arrangement.</p>')}${assistantSection('Open instrument sources','<div class="assistant-source-links"><a href="https://finance.yahoo.com/quote/%5ENSEI/" target="_blank" rel="noopener">NIFTY 50 ↗</a><a href="https://finance.yahoo.com/quote/%5EBSESN/" target="_blank" rel="noopener">SENSEX ↗</a><a href="https://finance.yahoo.com/quote/%5ENSEBANK/" target="_blank" rel="noopener">BANK NIFTY ↗</a><a href="https://www.mcxindia.com/en/market-data/market-watch" target="_blank" rel="noopener">Official MCX Market Watch ↗</a><a href="https://www.mcxindia.com/technology/datafeed" target="_blank" rel="noopener">MCX authorised data feed ↗</a></div>')}`;
 }
  if(/\b(mutual fund|mutual funds|sip|nav|elss|debt fund|equity fund|hybrid fund)\b/.test(q)){
   return `<h3 class="assistant-answer-title">Mutual fund research help</h3>${assistantSection('What to compare','<p>Use the Mutual Funds page to search schemes and compare available NAV history, returns, expense ratio, category, benchmark and risk metrics.</p><ul><li>Equity: large-cap, mid-cap, small-cap, flexi-cap, multi-cap, ELSS, value and sectoral funds.</li><li>Debt: liquid, overnight, money-market, corporate-bond and gilt funds.</li><li>Hybrid: aggressive, conservative, balanced, arbitrage and multi-asset funds.</li><li>Index funds, ETFs and fund-of-funds where reported.</li></ul><p>Past performance is not guaranteed. Compare rolling returns, drawdowns, costs, concentration and benchmark consistency.</p>')}<p><button type="button" class="tiny-tag" data-goto="mutualfunds">Open Mutual Fund Explorer ↗</button></p>`;
