@@ -65,6 +65,13 @@ jobs:
             throw new Error('Each TradingView ticker symbol must have a description');
           }
           console.log('Checked unique DOM IDs, element references and MCX ticker configuration.');
+          if (!html.includes("calendarSupported=obj.year==='2026'")) {
+            throw new Error('Paper trading must fail closed when an unconfigured NSE calendar year is active');
+          }
+          if (!html.includes('NSE official')) {
+            throw new Error('NSE market calendar coverage note is missing');
+          }
+          console.log('Checked fail-closed behavior for unconfigured NSE calendar years.');
           NODE
           mkdir -p _site
           cp index.html _site/index.html
